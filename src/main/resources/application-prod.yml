@@ -1,0 +1,22 @@
+# =============================================================================
+# Production profile – all sensitive values via environment variables
+# =============================================================================
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    enabled: true
+
+logging:
+  level:
+    root: WARN
+    com.healthram: INFO
+    org.hibernate.SQL: WARN
+
+management:
+  tracing:
+    sampling:
+      probability: 0.1   # 10 % sampling in production
