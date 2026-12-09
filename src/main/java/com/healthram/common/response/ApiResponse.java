@@ -1,14 +1,15 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.response;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * Standard API response envelope for all HealthRam REST endpoints.
  *
- * <p>Every controller must return {@code ResponseEntity<ApiResponse<T>>}. The {@code data} field
- * is omitted from JSON when null (error responses).
+ * <p>Every controller must return {@code ResponseEntity<ApiResponse<T>>}. The {@code data} field is
+ * omitted from JSON when null (error responses).
  *
  * <p>Example success response:
  *

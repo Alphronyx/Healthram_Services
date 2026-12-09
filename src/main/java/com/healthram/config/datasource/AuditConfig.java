@@ -2,6 +2,7 @@
 package com.healthram.config.datasource;
 
 import java.util.Optional;
+
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,9 +11,9 @@ import org.springframework.stereotype.Component;
 /**
  * Provides the current authenticated user's identifier to Spring Data JPA auditing.
  *
- * <p>Populates the {@code @CreatedBy} and {@code @LastModifiedBy} fields of every
- * {@link com.healthram.common.audit.AuditableEntity}. Falls back to {@code "SYSTEM"} when
- * there is no authenticated principal (e.g. during Flyway migrations or scheduled tasks).
+ * <p>Populates the {@code @CreatedBy} and {@code @LastModifiedBy} fields of every {@link
+ * com.healthram.common.audit.AuditableEntity}. Falls back to {@code "SYSTEM"} when there is no
+ * authenticated principal (e.g. during Flyway migrations or scheduled tasks).
  */
 @Component("securityContextAuditorAware")
 public class AuditConfig implements AuditorAware<String> {

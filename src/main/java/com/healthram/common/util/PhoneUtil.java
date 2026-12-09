@@ -57,6 +57,7 @@ public final class PhoneUtil {
     if (mobileNumber == null || mobileNumber.length() < 4) {
       return "****";
     }
-    return "*".repeat(mobileNumber.length() - 4) + mobileNumber.substring(mobileNumber.length() - 4);
+    return "*".repeat(mobileNumber.length() - 4)
+        + mobileNumber.substring(mobileNumber.length() - 4);
   }
 }

@@ -8,8 +8,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Context load smoke test.
  *
- * <p>Uses the {@code test} profile which substitutes H2 for PostgreSQL and
- * excludes Redis / Kafka auto-configurations. No external services needed.
+ * <p>Uses the {@code test} profile which substitutes H2 for PostgreSQL and excludes Redis / Kafka
+ * auto-configurations. No external services needed.
  */
 @SpringBootTest
 @ActiveProfiles("test")

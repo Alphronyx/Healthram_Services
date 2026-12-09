@@ -1,19 +1,22 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.infrastructure.kafka.producer;
 
-import com.healthram.infrastructure.kafka.event.HealthRamEvent;
 import java.util.concurrent.CompletableFuture;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
+import com.healthram.infrastructure.kafka.event.HealthRamEvent;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Generic Kafka event producer for all HealthRam domain events.
  *
- * <p>Use {@link HealthRamEvent#of(String, String, Object)} to build the event, then call
- * {@link #publish(String, HealthRamEvent)}.
+ * <p>Use {@link HealthRamEvent#of(String, String, Object)} to build the event, then call {@link
+ * #publish(String, HealthRamEvent)}.
  */
 @Slf4j
 @Component

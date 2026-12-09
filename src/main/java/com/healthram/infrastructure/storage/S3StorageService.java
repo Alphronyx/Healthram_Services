@@ -1,17 +1,19 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.infrastructure.storage;
 
-import com.healthram.common.exception.StorageException;
-import com.healthram.config.AppProperties;
 import java.net.URL;
 import java.time.Duration;
-import java.util.Optional;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.healthram.common.exception.StorageException;
+import com.healthram.config.AppProperties;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
@@ -94,10 +96,7 @@ public class S3StorageService {
   public void delete(String key) {
     try {
       s3Client.deleteObject(
-          DeleteObjectRequest.builder()
-              .bucket(appProperties.aws().s3().bucket())
-              .key(key)
-              .build());
+          DeleteObjectRequest.builder().bucket(appProperties.aws().s3().bucket()).key(key).build());
       log.info("Deleted from S3: key={}", key);
     } catch (Exception ex) {
       throw new StorageException("Failed to delete S3 object: " + ex.getMessage(), ex);

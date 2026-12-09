@@ -6,8 +6,8 @@ package com.healthram.common.constant;
  *
  * <p>Format: {@code healthram:{domain}:{identifier}:{qualifier}}
  *
- * <p>Use these constants with {@link com.healthram.infrastructure.cache.OtpCacheService} and
- * {@link org.springframework.data.redis.core.RedisTemplate} to avoid key collisions.
+ * <p>Use these constants with {@link com.healthram.infrastructure.cache.OtpCacheService} and {@link
+ * org.springframework.data.redis.core.RedisTemplate} to avoid key collisions.
  */
 public final class CacheKeyConstants {
 

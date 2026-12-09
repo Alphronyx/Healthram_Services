@@ -1,10 +1,11 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.order.entity;
 
-import com.healthram.common.audit.AuditableEntity;
-import com.healthram.domain.order.enums.OrderStatus;
-import com.healthram.domain.order.enums.PaymentMethod;
-import com.healthram.domain.order.enums.PaymentStatus;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,10 +17,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+
+import com.healthram.common.audit.AuditableEntity;
+import com.healthram.domain.order.enums.OrderStatus;
+import com.healthram.domain.order.enums.PaymentMethod;
+import com.healthram.domain.order.enums.PaymentStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -81,7 +84,11 @@ public class Order extends AuditableEntity {
   @Column(name = "gst_amount", precision = 10, scale = 2)
   private BigDecimal gstAmount;
 
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+  @OneToMany(
+      mappedBy = "order",
+      cascade = CascadeType.ALL,
+      fetch = FetchType.LAZY,
+      orphanRemoval = true)
   @Builder.Default
   private List<OrderItem> items = new ArrayList<>();
 }

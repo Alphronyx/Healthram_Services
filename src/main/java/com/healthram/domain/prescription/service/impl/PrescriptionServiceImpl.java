@@ -1,17 +1,20 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.prescription.service.impl;
 
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.healthram.common.exception.PrescriptionException;
 import com.healthram.domain.prescription.dto.response.PrescriptionResponse;
 import com.healthram.domain.prescription.mapper.PrescriptionMapper;
 import com.healthram.domain.prescription.repository.PrescriptionRepository;
 import com.healthram.domain.prescription.service.PrescriptionService;
-import java.util.List;
-import java.util.UUID;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -35,7 +38,6 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     return prescriptionRepository
         .findById(prescriptionId)
         .map(prescriptionMapper::toResponse)
-        .orElseThrow(
-            () -> new PrescriptionException("Prescription not found: " + prescriptionId));
+        .orElseThrow(() -> new PrescriptionException("Prescription not found: " + prescriptionId));
   }
 }

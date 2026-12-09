@@ -1,10 +1,8 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.config.security;
 
-import com.healthram.config.AppProperties;
-import com.healthram.domain.auth.security.JwtAuthFilter;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +20,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.healthram.config.AppProperties;
+import com.healthram.domain.auth.security.JwtAuthFilter;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Spring Security configuration for HealthRam.

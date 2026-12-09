@@ -1,6 +1,11 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.service;
 
+import java.time.Duration;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.healthram.common.util.PhoneUtil;
 import com.healthram.config.AppProperties;
 import com.healthram.domain.auth.dto.request.SendOtpRequest;
@@ -8,12 +13,9 @@ import com.healthram.domain.auth.dto.request.VerifyOtpRequest;
 import com.healthram.domain.auth.dto.response.AuthTokenResponse;
 import com.healthram.domain.patient.entity.Patient;
 import com.healthram.domain.patient.repository.PatientRepository;
-import java.time.Duration;
-import java.util.UUID;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Orchestrates the OTP-based authentication flow.
@@ -80,8 +82,7 @@ public class AuthService {
 
     var token = jwtTokenService.generateToken(patient.getId(), PhoneUtil.mask(mobile));
 
-    log.info(
-        "Patient authenticated: patientId={}, isNew={}", patient.getId(), isNewPatient);
+    log.info("Patient authenticated: patientId={}, isNew={}", patient.getId(), isNewPatient);
 
     return new AuthTokenResponse(token, patient.getId().toString(), isNewPatient, ttlSeconds);
   }

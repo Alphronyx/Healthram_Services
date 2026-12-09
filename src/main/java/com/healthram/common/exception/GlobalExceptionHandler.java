@@ -1,10 +1,8 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.exception;
 
-import com.healthram.common.constant.ErrorCodes;
-import com.healthram.common.response.ApiResponse;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +17,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import com.healthram.common.constant.ErrorCodes;
+import com.healthram.common.response.ApiResponse;
+
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Central exception handler for all HealthRam REST endpoints.
  *
  * <p>Maps every thrown exception to an {@link ApiResponse}{@code <Void>} so the client always
- * receives a structured JSON response with {@code errorCode}, {@code httpStatusCode}, and
- * {@code message}.
+ * receives a structured JSON response with {@code errorCode}, {@code httpStatusCode}, and {@code
+ * message}.
  */
 @Slf4j
 @RestControllerAdvice
@@ -134,8 +137,7 @@ public class GlobalExceptionHandler {
   // ─────────────────────────────────────────────────────────────────────────
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)
-  public ResponseEntity<ApiResponse<Void>> handleMaxUploadSize(
-      MaxUploadSizeExceededException ex) {
+  public ResponseEntity<ApiResponse<Void>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
     return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
         .body(
             ApiResponse.error(

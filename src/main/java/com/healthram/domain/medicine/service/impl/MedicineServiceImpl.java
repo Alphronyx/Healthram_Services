@@ -1,17 +1,20 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.medicine.service.impl;
 
-import com.healthram.common.exception.HealthRamException;
-import com.healthram.common.constant.ErrorCodes;
-import com.healthram.domain.medicine.entity.Medicine;
-import com.healthram.domain.medicine.repository.MedicineRepository;
-import com.healthram.domain.medicine.service.MedicineService;
 import java.util.List;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.healthram.common.constant.ErrorCodes;
+import com.healthram.common.exception.HealthRamException;
+import com.healthram.domain.medicine.entity.Medicine;
+import com.healthram.domain.medicine.repository.MedicineRepository;
+import com.healthram.domain.medicine.service.MedicineService;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,8 @@ public class MedicineServiceImpl implements MedicineService {
     return medicineRepository
         .findById(id)
         .orElseThrow(
-            () -> new HealthRamException(ErrorCodes.HRMED001, "Medicine not found: " + id, HttpStatus.NOT_FOUND));
+            () ->
+                new HealthRamException(
+                    ErrorCodes.HRMED001, "Medicine not found: " + id, HttpStatus.NOT_FOUND));
   }
 }

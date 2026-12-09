@@ -1,16 +1,10 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.patient.controller;
 
-import com.healthram.common.constant.AppConstants;
-import com.healthram.common.response.ApiResponse;
-import com.healthram.domain.patient.dto.request.RegisterPatientRequest;
-import com.healthram.domain.patient.dto.response.PatientProfileResponse;
-import com.healthram.domain.patient.service.PatientService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +12,16 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.healthram.common.constant.AppConstants;
+import com.healthram.common.response.ApiResponse;
+import com.healthram.domain.patient.dto.request.RegisterPatientRequest;
+import com.healthram.domain.patient.dto.response.PatientProfileResponse;
+import com.healthram.domain.patient.service.PatientService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 
 /** Patient profile endpoints. */
 @RestController

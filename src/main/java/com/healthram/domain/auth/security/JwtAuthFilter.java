@@ -1,20 +1,14 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.healthram.common.constant.AppConstants;
-import com.healthram.common.exception.HealthRamException;
-import com.healthram.common.response.ApiResponse;
-import com.healthram.config.AppProperties;
-import com.healthram.domain.auth.service.JwtTokenService;
+import java.io.IOException;
+import java.util.List;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.List;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +17,16 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.healthram.common.constant.AppConstants;
+import com.healthram.common.exception.HealthRamException;
+import com.healthram.common.response.ApiResponse;
+import com.healthram.config.AppProperties;
+import com.healthram.domain.auth.service.JwtTokenService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * JWT authentication filter for HealthRam.
@@ -82,8 +86,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       var patientId = claims.getSubject();
 
       if (patientId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-        var authToken =
-            new UsernamePasswordAuthenticationToken(patientId, null, List.of());
+        var authToken = new UsernamePasswordAuthenticationToken(patientId, null, List.of());
         authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authToken);
       }
@@ -92,7 +95,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     } catch (HealthRamException ex) {
       SecurityContextHolder.clearContext();
-      log.warn("JWT validation failed: errorCode={}, message={}", ex.getErrorCode(), ex.getMessage());
+      log.warn(
+          "JWT validation failed: errorCode={}, message={}", ex.getErrorCode(), ex.getMessage());
       writeErrorResponse(response, ex.getHttpStatus().value(), ex.getErrorCode(), ex.getMessage());
     }
   }

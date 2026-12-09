@@ -14,8 +14,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * <p>Runs the Spring Boot application with:
  *
  * <ul>
- *   <li>JPA auditing – populates {@code createdAt}, {@code updatedAt}, {@code createdBy},
- *       {@code updatedBy} on every {@code AuditableEntity}.
+ *   <li>JPA auditing – populates {@code createdAt}, {@code updatedAt}, {@code createdBy}, {@code
+ *       updatedBy} on every {@code AuditableEntity}.
  *   <li>Scheduling – required for OTP expiry cleanup and dose-reminder jobs.
  *   <li>Async – used by notification dispatch (SMS, WhatsApp, push).
  *   <li>Virtual threads – enabled via {@code spring.threads.virtual.enabled=true} in

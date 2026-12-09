@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.exception;
 
-import com.healthram.common.constant.ErrorCodes;
 import org.springframework.http.HttpStatus;
+
+import com.healthram.common.constant.ErrorCodes;
 
 /** Thrown for prescription business-rule violations (expired Rx, unreadable image, etc.). */
 public class PrescriptionException extends HealthRamException {

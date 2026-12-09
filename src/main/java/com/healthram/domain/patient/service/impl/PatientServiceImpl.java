@@ -1,17 +1,20 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.patient.service.impl;
 
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.healthram.common.exception.PatientNotFoundException;
 import com.healthram.domain.patient.dto.request.RegisterPatientRequest;
 import com.healthram.domain.patient.dto.response.PatientProfileResponse;
 import com.healthram.domain.patient.mapper.PatientMapper;
 import com.healthram.domain.patient.repository.PatientRepository;
 import com.healthram.domain.patient.service.PatientService;
-import java.util.UUID;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Default implementation of {@link PatientService}. */
 @Slf4j
@@ -29,8 +32,7 @@ public class PatientServiceImpl implements PatientService {
     var patient =
         patientRepository
             .findById(patientId)
-            .orElseThrow(
-                () -> new PatientNotFoundException("Patient not found: " + patientId));
+            .orElseThrow(() -> new PatientNotFoundException("Patient not found: " + patientId));
 
     patient.setFullName(request.fullName());
     patient.setDateOfBirth(request.dateOfBirth());

@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.delivery.service;
 
-import com.healthram.domain.delivery.entity.Delivery;
 import java.util.UUID;
+
+import com.healthram.domain.delivery.entity.Delivery;
 
 public interface DeliveryService {
 

@@ -1,13 +1,14 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.validation;
 
-import jakarta.validation.Constraint;
-import jakarta.validation.Payload;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+
+import jakarta.validation.Constraint;
+import jakarta.validation.Payload;
 
 /**
  * Custom Jakarta constraint that validates an Indian 10-digit mobile number.

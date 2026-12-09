@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.exception;
 
-import com.healthram.common.constant.ErrorCodes;
 import org.springframework.http.HttpStatus;
+
+import com.healthram.common.constant.ErrorCodes;
 
 /** Thrown when an S3 upload, download, or pre-signed URL generation fails. */
 public class StorageException extends HealthRamException {

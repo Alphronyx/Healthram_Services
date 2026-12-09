@@ -1,7 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.order.entity;
 
-import com.healthram.common.audit.AuditableEntity;
+import java.math.BigDecimal;
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,8 +14,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.UUID;
+
+import com.healthram.common.audit.AuditableEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,7 +38,10 @@ public class OrderItem extends AuditableEntity {
   private UUID id;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "order_id", nullable = false, foreignKey = @ForeignKey(name = "fk_order_items_orders"))
+  @JoinColumn(
+      name = "order_id",
+      nullable = false,
+      foreignKey = @ForeignKey(name = "fk_order_items_orders"))
   private Order order;
 
   @Column(name = "medicine_id", nullable = false)

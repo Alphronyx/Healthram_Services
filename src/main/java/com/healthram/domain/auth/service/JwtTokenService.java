@@ -1,26 +1,31 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.service;
 
-import com.healthram.common.constant.ErrorCodes;
-import com.healthram.common.exception.HealthRamException;
-import com.healthram.config.AppProperties;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
+
 import javax.crypto.SecretKey;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
+import jakarta.annotation.PostConstruct;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import com.healthram.common.constant.ErrorCodes;
+import com.healthram.common.exception.HealthRamException;
+import com.healthram.config.AppProperties;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Service responsible for JWT creation and validation in HealthRam.
@@ -34,8 +39,8 @@ import org.springframework.stereotype.Service;
  *   <li>{@code iat} / {@code exp} – issued-at and expiry
  * </ul>
  *
- * <p>The signing key is an HMAC-SHA256 key loaded from {@code healthram.security.jwt-secret-key}
- * (a base64-encoded 256-bit secret).
+ * <p>The signing key is an HMAC-SHA256 key loaded from {@code healthram.security.jwt-secret-key} (a
+ * base64-encoded 256-bit secret).
  */
 @Slf4j
 @Service
@@ -90,7 +95,10 @@ public class JwtTokenService {
       return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
     } catch (ExpiredJwtException ex) {
       throw new HealthRamException(
-          ErrorCodes.HRAUTH005, "Session has expired. Please sign in again.", HttpStatus.UNAUTHORIZED, ex);
+          ErrorCodes.HRAUTH005,
+          "Session has expired. Please sign in again.",
+          HttpStatus.UNAUTHORIZED,
+          ex);
     } catch (JwtException ex) {
       throw new HealthRamException(
           ErrorCodes.HRAUTH006, "Invalid or malformed token.", HttpStatus.UNAUTHORIZED, ex);
@@ -102,7 +110,10 @@ public class JwtTokenService {
     return UUID.fromString(validateAndGetClaims(token).getSubject());
   }
 
-  /** Extracts additional claims without re-validating signature (call after {@link #validateAndGetClaims}). */
+  /**
+   * Extracts additional claims without re-validating signature (call after {@link
+   * #validateAndGetClaims}).
+   */
   public Map<String, Object> extractAllClaims(String token) {
     return validateAndGetClaims(token);
   }

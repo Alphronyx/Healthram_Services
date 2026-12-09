@@ -1,6 +1,13 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.service;
 
+import java.time.Duration;
+import java.util.Optional;
+
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
 import com.healthram.common.constant.CacheKeyConstants;
 import com.healthram.common.constant.ErrorCodes;
 import com.healthram.common.exception.HealthRamException;
@@ -8,13 +15,9 @@ import com.healthram.common.exception.InvalidOtpException;
 import com.healthram.common.exception.OtpExpiredException;
 import com.healthram.common.util.OtpUtil;
 import com.healthram.config.AppProperties;
-import java.time.Duration;
-import java.util.Optional;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
 
 /**
  * Service for OTP lifecycle management.
@@ -59,13 +62,10 @@ public class OtpService {
     }
 
     // Enforce resend delay
-    if (Boolean.TRUE.equals(
-        redisTemplate.hasKey(CacheKeyConstants.OTP_LAST_SENT + mobileNumber))) {
+    if (Boolean.TRUE.equals(redisTemplate.hasKey(CacheKeyConstants.OTP_LAST_SENT + mobileNumber))) {
       throw new HealthRamException(
           ErrorCodes.HRAUTH008,
-          "Please wait "
-              + sec.otpResendDelaySeconds()
-              + " seconds before requesting another OTP.",
+          "Please wait " + sec.otpResendDelaySeconds() + " seconds before requesting another OTP.",
           HttpStatus.TOO_MANY_REQUESTS);
     }
 
@@ -115,8 +115,7 @@ public class OtpService {
 
     // Compare OTP
     if (!stored.get().equals(submittedOtp)) {
-      var attempts =
-          redisTemplate.opsForValue().increment(attemptsKey, 1L);
+      var attempts = redisTemplate.opsForValue().increment(attemptsKey, 1L);
       if (attempts == null) {
         attempts = 1L;
       }
@@ -142,6 +141,8 @@ public class OtpService {
     // Success – clear OTP and attempt counter
     redisTemplate.delete(otpKey);
     redisTemplate.delete(attemptsKey);
-    log.info("OTP validated successfully for mobile=****{}", mobileNumber.substring(mobileNumber.length() - 4));
+    log.info(
+        "OTP validated successfully for mobile=****{}",
+        mobileNumber.substring(mobileNumber.length() - 4));
   }
 }

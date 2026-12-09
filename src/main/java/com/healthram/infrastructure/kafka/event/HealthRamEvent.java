@@ -1,16 +1,17 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.infrastructure.kafka.event;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * Standard Kafka event envelope for all HealthRam domain events.
  *
- * <p>Topic naming: {@code healthram.{domain}.{event}} – see
- * {@link com.healthram.common.constant.KafkaTopics}.
+ * <p>Topic naming: {@code healthram.{domain}.{event}} – see {@link
+ * com.healthram.common.constant.KafkaTopics}.
  *
  * @param eventId unique event UUID (auto-generated)
  * @param eventType UPPER_SNAKE_CASE event type (e.g. {@code PRESCRIPTION_VERIFIED})

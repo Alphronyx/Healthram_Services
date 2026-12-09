@@ -1,15 +1,18 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.care.entity;
 
-import com.healthram.common.audit.AuditableEntity;
+import java.time.LocalTime;
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.LocalTime;
-import java.util.UUID;
+
+import com.healthram.common.audit.AuditableEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

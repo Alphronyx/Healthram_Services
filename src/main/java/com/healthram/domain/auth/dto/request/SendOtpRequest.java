@@ -1,9 +1,11 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.dto.request;
 
-import com.healthram.common.validation.ValidMobileNumber;
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+
+import com.healthram.common.validation.ValidMobileNumber;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Request body for {@code POST /v1/auth/send-otp}.

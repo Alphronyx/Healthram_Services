@@ -2,13 +2,15 @@
 package com.healthram.config;
 
 import java.util.List;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * Root configuration properties for the HealthRam application.
  *
  * <p>All custom properties live under the {@code healthram.*} prefix. Environment variable
- * overrides use the standard Spring relaxed-binding rules (e.g. {@code HEALTHRAM_SECURITY_JWT_SECRET_KEY}).
+ * overrides use the standard Spring relaxed-binding rules (e.g. {@code
+ * HEALTHRAM_SECURITY_JWT_SECRET_KEY}).
  */
 @ConfigurationProperties(prefix = "healthram")
 public record AppProperties(Security security, Aws aws, Cors cors) {

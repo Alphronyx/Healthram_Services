@@ -1,8 +1,8 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.config.kafka;
 
-import com.healthram.infrastructure.kafka.event.HealthRamEvent;
 import java.util.Map;
+
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -17,6 +17,8 @@ import org.springframework.kafka.listener.ContainerProperties.AckMode;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
+
+import com.healthram.infrastructure.kafka.event.HealthRamEvent;
 
 /**
  * Kafka configuration for HealthRam.
@@ -58,8 +60,7 @@ public class KafkaConfig {
 
   @Bean
   public ConcurrentKafkaListenerContainerFactory<String, HealthRamEvent>
-      kafkaListenerContainerFactory(
-          ConsumerFactory<String, HealthRamEvent> consumerFactory) {
+      kafkaListenerContainerFactory(ConsumerFactory<String, HealthRamEvent> consumerFactory) {
     var factory = new ConcurrentKafkaListenerContainerFactory<String, HealthRamEvent>();
     factory.setConsumerFactory(consumerFactory);
     factory.getContainerProperties().setAckMode(AckMode.MANUAL_IMMEDIATE);

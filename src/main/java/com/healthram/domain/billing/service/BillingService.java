@@ -1,9 +1,10 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.billing.service;
 
-import com.healthram.domain.billing.entity.Invoice;
 import java.util.List;
 import java.util.UUID;
+
+import com.healthram.domain.billing.entity.Invoice;
 
 public interface BillingService {
 

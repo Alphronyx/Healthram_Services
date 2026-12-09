@@ -1,10 +1,11 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.patient.dto.response;
 
-import com.healthram.domain.patient.enums.Gender;
-import com.healthram.domain.patient.enums.PatientStatus;
 import java.time.LocalDate;
 import java.util.UUID;
+
+import com.healthram.domain.patient.enums.Gender;
+import com.healthram.domain.patient.enums.PatientStatus;
 
 /** Patient profile response returned from GET /v1/patients/me. */
 public record PatientProfileResponse(

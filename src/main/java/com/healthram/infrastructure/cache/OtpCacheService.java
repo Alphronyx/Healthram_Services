@@ -1,18 +1,21 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.infrastructure.cache;
 
-import com.healthram.common.constant.CacheKeyConstants;
 import java.time.Duration;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+
+import com.healthram.common.constant.CacheKeyConstants;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Redis-backed cache operations for OTP state management.
  *
- * <p>All key prefixes are defined in {@link CacheKeyConstants}. Use this component from
- * {@link com.healthram.domain.auth.service.OtpService} only.
+ * <p>All key prefixes are defined in {@link CacheKeyConstants}. Use this component from {@link
+ * com.healthram.domain.auth.service.OtpService} only.
  */
 @Component
 @RequiredArgsConstructor
@@ -25,7 +28,8 @@ public class OtpCacheService {
   }
 
   public Optional<String> getOtp(String mobileNumber) {
-    return Optional.ofNullable(redisTemplate.opsForValue().get(CacheKeyConstants.OTP_VALUE + mobileNumber))
+    return Optional.ofNullable(
+            redisTemplate.opsForValue().get(CacheKeyConstants.OTP_VALUE + mobileNumber))
         .map(Object::toString);
   }
 
@@ -55,7 +59,8 @@ public class OtpCacheService {
   }
 
   public Optional<String> getDeliveryOtp(String orderId) {
-    return Optional.ofNullable(redisTemplate.opsForValue().get(CacheKeyConstants.DELIVERY_OTP + orderId))
+    return Optional.ofNullable(
+            redisTemplate.opsForValue().get(CacheKeyConstants.DELIVERY_OTP + orderId))
         .map(Object::toString);
   }
 }

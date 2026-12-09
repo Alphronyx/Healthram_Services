@@ -26,8 +26,8 @@ public final class AppConstants {
   public static final int MAX_SUPPLY_DAYS_PER_ORDER = 30;
 
   /**
-   * Percentage of current supply consumed before a refill is eligible (BRD: refill opens when
-   * about 80% is used).
+   * Percentage of current supply consumed before a refill is eligible (BRD: refill opens when about
+   * 80% is used).
    */
   public static final int REFILL_ELIGIBILITY_PERCENT = 80;
 

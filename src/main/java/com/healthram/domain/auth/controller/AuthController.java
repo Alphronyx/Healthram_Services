@@ -1,28 +1,31 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.controller;
 
-import com.healthram.common.constant.AppConstants;
-import com.healthram.common.response.ApiResponse;
-import com.healthram.domain.auth.dto.request.SendOtpRequest;
-import com.healthram.domain.auth.dto.request.VerifyOtpRequest;
-import com.healthram.domain.auth.dto.response.AuthTokenResponse;
-import com.healthram.domain.auth.service.AuthService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.healthram.common.constant.AppConstants;
+import com.healthram.common.response.ApiResponse;
+import com.healthram.domain.auth.dto.request.SendOtpRequest;
+import com.healthram.domain.auth.dto.request.VerifyOtpRequest;
+import com.healthram.domain.auth.dto.response.AuthTokenResponse;
+import com.healthram.domain.auth.service.AuthService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+
 /**
  * Authentication endpoints – exempted from JWT authentication.
  *
- * <p>All endpoints under {@code /v1/auth/**} are listed in
- * {@code healthram.security.exempted-urls}.
+ * <p>All endpoints under {@code /v1/auth/**} are listed in {@code
+ * healthram.security.exempted-urls}.
  */
 @RestController
 @RequestMapping(AppConstants.API_V1 + "/auth")
@@ -34,11 +37,12 @@ public class AuthController {
   private final AuthService authService;
 
   @PostMapping("/send-otp")
-  @Operation(summary = "Send OTP", description = "Sends a 6-digit OTP to the patient's mobile number via SMS")
+  @Operation(
+      summary = "Send OTP",
+      description = "Sends a 6-digit OTP to the patient's mobile number via SMS")
   public ResponseEntity<ApiResponse<Void>> sendOtp(@Valid @RequestBody SendOtpRequest request) {
     authService.sendOtp(request);
-    return ResponseEntity.ok(
-        ApiResponse.ok("OTP sent successfully. Valid for 5 minutes.", null));
+    return ResponseEntity.ok(ApiResponse.ok("OTP sent successfully. Valid for 5 minutes.", null));
   }
 
   @PostMapping("/verify-otp")

@@ -1,9 +1,8 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.support.entity;
 
-import com.healthram.common.audit.AuditableEntity;
-import com.healthram.domain.support.enums.TicketCategory;
-import com.healthram.domain.support.enums.TicketStatus;
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,7 +11,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.util.UUID;
+
+import com.healthram.common.audit.AuditableEntity;
+import com.healthram.domain.support.enums.TicketCategory;
+import com.healthram.domain.support.enums.TicketStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

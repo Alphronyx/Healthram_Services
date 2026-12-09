@@ -1,16 +1,19 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.admin.controller;
 
-import com.healthram.common.constant.AppConstants;
-import com.healthram.common.response.ApiResponse;
-import com.healthram.domain.admin.service.AdminService;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.healthram.common.constant.AppConstants;
+import com.healthram.common.response.ApiResponse;
+import com.healthram.domain.admin.service.AdminService;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 
 /** Admin console endpoints – operations overview. TODO: Secure with admin role check. */
 @RestController

@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.exception;
 
-import com.healthram.common.constant.ErrorCodes;
 import org.springframework.http.HttpStatus;
+
+import com.healthram.common.constant.ErrorCodes;
 
 /** Thrown for order business-rule violations (refill too early, payment failure, etc.). */
 public class OrderException extends HealthRamException {
