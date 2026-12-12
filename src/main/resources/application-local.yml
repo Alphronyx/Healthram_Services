@@ -1,35 +1,71 @@
 # =============================================================================
 # Local development profile
-# Run: mvn spring-boot:run -Dspring-boot.run.profiles=local
-# Requires: docker-compose up (postgres, redis, kafka)
+# Run: "HealthRam (local)" in IntelliJ, or mvn spring-boot:test-run
+#      (LocalDevApplication: starts Redis in-process; no Docker needed)
+#
+# Never activate this profile outside a developer machine: it uses a temporary
+# JWT key, a public OTP hash secret and logs OTPs instead of sending SMS.
 # =============================================================================
 
 spring:
+  # Local PostgreSQL with the schema already created by the SQL scripts
+  # (00_… to 21_…); the application never creates or changes tables.
+  # Override with DB_URL / DB_USERNAME / DB_PASSWORD if your setup differs.
   datasource:
-    url: jdbc:postgresql://localhost:5432/healthram_db?currentSchema=healthram
-    username: healthram_app
-    password: healthram_local
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/healthram_dev}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:P$um@nth5789}
   jpa:
-    # Hibernate auto-creates / updates tables — no Flyway needed in local dev
-    hibernate:
-      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
         format_sql: true
-  flyway:
-    enabled: false   # Hibernate handles schema in local profile
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: ""
+      # Local Redis by default; for a hosted one set REDIS_HOST, REDIS_PORT,
+      # REDIS_USERNAME, REDIS_PASSWORD and REDIS_SSL=true (in the run
+      # configuration, never in this file).
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: ${REDIS_USERNAME:}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
   kafka:
     bootstrap-servers: localhost:9092
+
+healthram:
+  security:
+    jwt:
+      issuer: http://localhost:8080/healthram/api
+      allow-ephemeral-key: true
+    headers:
+      # Relaxed so that Swagger UI can load its scripts and styles
+      content-security-policy: "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+  auth:
+    otp:
+      hash-secret: local-development-only-otp-hash-secret-0123456789
+    invitation:
+      accept-url: http://localhost:4200/invitation
+    totp:
+      # Development-only key; dev/dev_staff_credentials.sql encrypts the sample
+      # staff TOTP seeds with it. Never use it anywhere else.
+      encryption-key: bG9jYWwtZGV2LW9ubHktdG90cC1rZXktMzJieXRlcyE=
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:4200
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+management:
+  tracing:
+    enabled: false
 
 logging:
   level:
     com.healthram: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
     org.springframework.security: DEBUG

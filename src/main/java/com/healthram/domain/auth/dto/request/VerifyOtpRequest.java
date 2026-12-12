@@ -1,34 +1,40 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
 import com.healthram.common.validation.ValidMobileNumber;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Request body for {@code POST /v1/auth/verify-otp}.
+ * Completes consumer sign-in with the OTP received by SMS. The first sign-in with a number creates
+ * the account.
  *
- * @param mobileNumber 10-digit Indian mobile number
- * @param otp 6-digit OTP received via SMS
- * @param keepMeSignedIn when {@code true}, session TTL is the full configured value (7 days); when
- *     {@code false}, session expires after 24 hours
+ * @param mobileNumber the mobile number the OTP was sent to
+ * @param otp the OTP
+ * @param language the language chosen on the welcome screen; used only when the account is created
+ * @param device the device signing in; recommended, so that the user can see and end the session
  */
-@Schema(description = "Request to verify an OTP and obtain a JWT")
 public record VerifyOtpRequest(
-    @Schema(example = "9876543210")
-        @NotBlank(message = "Mobile number is required")
-        @ValidMobileNumber
-        String mobileNumber,
-    @Schema(example = "482913")
-        @NotBlank(message = "OTP is required")
-        @Size(min = 6, max = 6, message = "OTP must be exactly 6 digits")
-        @Pattern(regexp = "\\d{6}", message = "OTP must contain only digits")
+    @Schema(example = "9437000001") @NotBlank @ValidMobileNumber String mobileNumber,
+    @Schema(example = "123456")
+        @NotBlank
+        @Pattern(regexp = "\\d{4,8}", message = "must be 4 to 8 digits")
         String otp,
-    @Schema(
-            description = "Whether to keep the session alive for the full TTL",
-            defaultValue = "true")
-        boolean keepMeSignedIn) {}
+    @Schema(example = "or") @Pattern(regexp = "[a-z]{2}", message = "must be a language code")
+        String language,
+    @Valid DeviceRequest device) {
+
+  /** Returns a description without the mobile number or OTP, so they cannot leak into logs. */
+  @Override
+  public String toString() {
+    return "VerifyOtpRequest[mobileNumber=****, otp=****, language="
+        + language
+        + ", device="
+        + device
+        + "]";
+  }
+}

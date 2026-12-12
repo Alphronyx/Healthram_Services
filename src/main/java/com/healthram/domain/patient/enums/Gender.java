@@ -1,9 +1,14 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.patient.enums;
 
-/** Patient gender options (screen 1.7). */
+/** Gender as stated by or for the patient. Stored as {@code ref.gender}. */
 public enum Gender {
-  MALE,
+  /** Female. */
   FEMALE,
-  OTHER
+  /** Male. */
+  MALE,
+  /** Other. */
+  OTHER,
+  /** Not stated. */
+  NOT_STATED
 }

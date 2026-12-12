@@ -1,93 +1,96 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.patient.entity;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-import com.healthram.common.audit.AuditableEntity;
-import com.healthram.domain.patient.enums.Gender;
-import com.healthram.domain.patient.enums.PatientStatus;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.generator.EventType;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import com.healthram.domain.patient.enums.AbhaVerificationMethod;
+import com.healthram.domain.patient.enums.EnrollmentStatus;
+import com.healthram.domain.patient.enums.Gender;
+
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-/** JPA entity representing a HealthRam patient. */
+/**
+ * {@code patient.patient}: who receives care. A patient may have no account (an elderly parent, a
+ * child); accounts reach patients through {@link AccountLink}.
+ *
+ * <p>The UHID ({@code HR-24871}, …) and timestamps are set by the database, and every change of
+ * {@code enrollment_status} is written to {@link PatientStatusHistory} by a trigger.
+ */
 @Entity
-@Table(name = "patients", schema = "healthram")
+@Table(schema = "patient", name = "patient")
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class Patient extends AuditableEntity {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Patient {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(name = "id", updatable = false, nullable = false)
-  private UUID id;
+  @Id @UuidGenerator private UUID id;
 
-  @Column(name = "mobile_number", nullable = false, unique = true, length = 15)
-  private String mobileNumber;
+  @Generated(event = EventType.INSERT)
+  @Column(insertable = false, updatable = false)
+  private String uhid;
 
-  @Column(name = "full_name", length = 200)
+  @Column(nullable = false)
   private String fullName;
 
-  @Column(name = "date_of_birth")
+  @Column(nullable = false)
   private LocalDate dateOfBirth;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "gender", length = 20)
+  @Column(nullable = false)
   private Gender gender;
 
-  @Column(name = "email", length = 200)
+  /** May be shared with another patient, or absent. */
+  @Column(name = "mobile_e164")
+  private String mobileE164;
+
   private String email;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "status", nullable = false, length = 20)
-  @Builder.Default
-  private PatientStatus status = PatientStatus.ACTIVE;
+  @Column(nullable = false)
+  private String languageCode;
 
-  @Column(name = "language_preference", length = 10)
-  @Builder.Default
-  private String languagePreference = "en";
+  @Column(nullable = false)
+  private EnrollmentStatus enrollmentStatus;
 
-  @Column(name = "is_pregnant_or_breastfeeding")
-  private Boolean isPregnantOrBreastfeeding;
+  private UUID primaryPharmacyId;
 
-  @Column(name = "is_whatsapp_opted")
-  @Builder.Default
-  private Boolean isWhatsappOpted = true;
+  @Column(nullable = false)
+  private boolean assistedPackaging;
 
-  @Column(name = "is_marketing_opted")
-  @Builder.Default
-  private Boolean isMarketingOpted = false;
+  @Column(nullable = false)
+  private boolean largeText;
 
-  @Column(name = "is_profile_complete")
-  @Builder.Default
-  private Boolean isProfileComplete = false;
+  private UUID mergedIntoId;
 
-  @OneToMany(
-      mappedBy = "patient",
-      cascade = CascadeType.ALL,
-      fetch = FetchType.LAZY,
-      orphanRemoval = true)
-  @Builder.Default
-  private List<PatientAddress> addresses = new ArrayList<>();
+  private Instant anonymisedAt;
+
+  /** ABHA number, 14 digits. */
+  private String abhaNumber;
+
+  /** ABHA address, for example {@code name@abdm}. */
+  private String abhaAddress;
+
+  private Instant abhaVerifiedAt;
+
+  private AbhaVerificationMethod abhaVerificationMethod;
+
+  @Generated(event = EventType.INSERT)
+  @Column(insertable = false, updatable = false)
+  private Instant createdAt;
+
+  @Generated(event = {EventType.INSERT, EventType.UPDATE})
+  @Column(insertable = false, updatable = false)
+  private Instant updatedAt;
+
+  private Instant deletedAt;
 }

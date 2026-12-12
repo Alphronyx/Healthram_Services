@@ -43,3 +43,22 @@ Thumbs.db
 
 ### Docker ###
 docker-compose.override.yml
+
+### More IDEs and editors ###
+.vscode/
+*.code-workspace
+# Kiro: share the steering rules, keep personal settings (MCP config can hold tokens) local
+.kiro/*
+!.kiro/steering/
+
+### Local-only secrets and scratch ###
+# Put real local passwords here (or in environment variables), never in application-local.yml
+config/local-secrets*.yml
+*.secret
+scratch/
+
+### Local working folders (kept on this machine only) ###
+/database/
+/dev/
+/docs/
+/scripts/

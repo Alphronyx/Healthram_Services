@@ -1,37 +1,50 @@
 # =============================================================================
-# Test profile – uses H2 in-memory DB; no Redis/Kafka needed for context load
+# Test profile – runs without Docker.
+#
+#  * Database: an embedded PostgreSQL (zonky) started once per test JVM by
+#    TestDatabase, loaded with the project's schema scripts
+#    (src/test/resources/db/schema, copies of the scripts run on real databases).
+#    Its URL is injected with @DynamicPropertySource.
+#  * Redis: an in-process server (jedis-mock) started by SecurityIntegrationTest;
+#    its port is injected with @DynamicPropertySource.
 # =============================================================================
 
 spring:
-  datasource:
-    url: jdbc:h2:mem:healthram_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: false
-  flyway:
-    enabled: false
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
-      - org.springframework.kafka.autoconfigure.KafkaAutoConfiguration
-      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
   kafka:
     bootstrap-servers: localhost:9999
+  data:
+    redis:
+      lettuce:
+        pool:
+          enabled: false
 
 healthram:
-  aws:
-    s3:
-      enabled: false
   security:
-    jwt-secret-key: aGVhbHRocmFtLXRlc3Qta2V5LW11c3QtYmUtYXQtbGVhc3QtMjU2LWJpdHMtbG9uZy1mb3ItaG1hYy1zaGEta2V5
+    jwt:
+      issuer: https://test.healthram.local
+      allow-ephemeral-key: true
+  auth:
+    otp:
+      hash-secret: test-only-otp-hash-secret-0123456789abcdef
+    totp:
+      encryption-key: dGVzdC1vbmx5LXRvdHAtZW5jcnlwdGlvbi1rZXkhISE=
+  cors:
+    allowed-origins: http://localhost:3000
+
+# OpenApiContractTest checks the spec and writes target/openapi/openapi.json
+springdoc:
+  api-docs:
+    enabled: true
+
+management:
+  tracing:
+    enabled: false
+  health:
+    redis:
+      enabled: false
 
 logging:
   level:
     root: WARN
     com.healthram: INFO
+    SECURITY_AUDIT: INFO

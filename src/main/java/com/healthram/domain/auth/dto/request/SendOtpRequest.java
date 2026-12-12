@@ -8,13 +8,16 @@ import com.healthram.common.validation.ValidMobileNumber;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Request body for {@code POST /v1/auth/send-otp}.
+ * Request to send a sign-in OTP to a patient.
  *
- * @param mobileNumber 10-digit Indian mobile number (with or without +91 prefix)
+ * @param mobileNumber the patient's Indian mobile number, with or without {@code +91}
  */
-@Schema(description = "Request to send a 6-digit OTP to a mobile number")
 public record SendOtpRequest(
-    @Schema(description = "10-digit Indian mobile number", example = "9876543210")
-        @NotBlank(message = "Mobile number is required")
-        @ValidMobileNumber
-        String mobileNumber) {}
+    @Schema(example = "9876543210") @NotBlank @ValidMobileNumber String mobileNumber) {
+
+  /** Returns a description without the mobile number, so it cannot leak into logs. */
+  @Override
+  public String toString() {
+    return "SendOtpRequest[mobileNumber=****]";
+  }
+}

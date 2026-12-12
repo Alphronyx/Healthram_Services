@@ -4,42 +4,88 @@
 # =============================================================================
 
 healthram:
+  # ── SMS ─────────────────────────────────────────────────────────────────
+  # Twilio (a free trial account is enough for development: it sends only to
+  # numbers verified in the Twilio console). Off by default; local and test
+  # then print OTPs to the log instead.
+  sms:
+    twilio:
+      enabled: ${TWILIO_ENABLED:false}
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
   security:
-    jwt-secret-key: ${JWT_SECRET_KEY:aGVhbHRocmFtLWp3dC1zZWNyZXQta2V5LW11c3QtYmUtYXQtbGVhc3QtMjU2LWJpdHMtbG9uZy1mb3ItaG1hYy1zaGEta2V5LTI2LWNoYXJz}
-    session-ttl-days: ${JWT_SESSION_TTL_DAYS:7}
-    otp-ttl-minutes: ${OTP_TTL_MINUTES:5}
-    otp-resend-delay-seconds: ${OTP_RESEND_DELAY_SECONDS:30}
-    otp-max-attempts: ${OTP_MAX_ATTEMPTS:3}
-    otp-lockout-minutes: ${OTP_LOCKOUT_MINUTES:15}
-    delivery-otp-digits: 4
-    exempted-urls:
-      - /v1/auth/**
-      - /v3/api-docs/**
-      - /swagger-ui/**
-      - /swagger-ui.html
-      - /actuator/**
-      - /actuator/health
+    # ── Access-token signing (ES384). See JwtProperties for key generation. ──
+    jwt:
+      issuer: ${JWT_ISSUER:https://api.healthram.in}
+      audience: ${JWT_AUDIENCE:healthram-api}
+      signing-private-key: ${JWT_SIGNING_PRIVATE_KEY:}
+      signing-public-key: ${JWT_SIGNING_PUBLIC_KEY:}
+      # Comma-separated PEMs of retired public keys, kept during a key rotation
+      previous-public-keys: ${JWT_PREVIOUS_PUBLIC_KEYS:}
+      allow-ephemeral-key: false
+      clock-skew: 30s
+    headers:
+      content-security-policy: "default-src 'none'; frame-ancestors 'none'"
+      hsts-max-age: 365d
+
+  auth:
+    otp:
+      length: 6
+      ttl: 5m
+      resend-cooldown: 30s
+      max-verify-attempts: 3
+      lockout: 15m
+      max-sends-per-mobile-per-hour: 5
+      max-sends-per-ip-per-hour: 20
+      max-verifies-per-ip-per-hour: 30
+      # HMAC key for OTPs and mobile numbers in Redis; 32+ random characters
+      hash-secret: ${OTP_HASH_SECRET:}
+    login:
+      max-failed-attempts: 5
+      lockout: 15m
+      max-attempts-per-ip-per-hour: 30
+    password:
+      min-length: 12
+      max-length: 128
+    # Staff authenticator app (TOTP). Seeds are encrypted with this AES-256 key.
+    totp:
+      issuer: HealthRam
+      # Base64 of 32 random bytes; keep in a secret manager
+      encryption-key: ${TOTP_ENCRYPTION_KEY:}
+      challenge-ttl: 5m
+      max-attempts: 5
+    # Staff invitation links (new staff and access resets)
+    invitation:
+      ttl: 72h
+      accept-url: ${STAFF_INVITATION_URL:https://staff.healthram.in/invitation}
+      max-accepts-per-ip-per-hour: 20
+    # Session lifetimes per realm: access token <= idle timeout <= absolute timeout.
+    # Consumer values follow the sample data (30-day idle sessions on the phone).
+    # Staff values stay within NIST SP 800-63B-4 AAL2 limits (idle <= 1h, absolute <= 24h).
+    sessions:
+      CONSUMER:
+        access-token-ttl: 15m
+        idle-timeout: 30d
+        absolute-timeout: 90d
+      WORKFORCE:
+        access-token-ttl: 10m
+        idle-timeout: 30m
+        absolute-timeout: 12h
+
   aws:
     region: ${AWS_REGION:ap-south-1}
     s3:
       bucket: ${AWS_S3_BUCKET:healthram-prescriptions-local}
       presigned-url-ttl-minutes: 60
       enabled: ${AWS_S3_ENABLED:false}
+
   cors:
-    allowed-origins:
-      - ${CORS_ORIGIN_1:http://localhost:3000}
-      - ${CORS_ORIGIN_2:http://localhost:4200}
-    allowed-methods:
-      - GET
-      - POST
-      - PUT
-      - PATCH
-      - DELETE
-      - OPTIONS
-    allowed-headers:
-      - "*"
-    allow-credentials: true
-    max-age: 3600
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: Authorization,Content-Type,Accept,Accept-Language,X-Request-Id
+    exposed-headers: Retry-After,WWW-Authenticate
+    max-age: 1h
 
 server:
   address: 0.0.0.0
@@ -47,6 +93,13 @@ server:
   servlet:
     context-path: /healthram/api
   shutdown: graceful
+  # Trust X-Forwarded-* only from internal proxies (load balancer), so that
+  # request.getRemoteAddr() is the real client IP and cannot be spoofed.
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
   tomcat:
     threads:
       max: 200
@@ -61,8 +114,14 @@ server:
 spring:
   application:
     name: healthram-service
-  profiles:
-    active: ${SPRING_PROFILES_ACTIVE:local}
+
+  # ── Messages (error texts, i18n) ────────────────────────────────────────
+  messages:
+    basename: messages/messages
+    fallback-to-system-locale: false
+  # No default profile: set SPRING_PROFILES_ACTIVE (local, test, prod) explicitly.
+  # A missing profile then fails fast on absent secrets instead of silently
+  # running with development settings.
 
   # ── Virtual Threads (Java 21) ───────────────────────────────────────────
   threads:
@@ -86,9 +145,11 @@ spring:
 
   # ── Database ────────────────────────────────────────────────────────────
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/healthram_db?currentSchema=healthram}
-    username: ${DB_USERNAME:healthram_app}
-    password: ${DB_PASSWORD:healthram_local}
+    # No defaults: every environment must supply these, so a missing secret
+    # fails at startup. The local profile sets its own values.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: HealthRamHikariPool
@@ -99,31 +160,26 @@ spring:
       max-lifetime: 1200000
       leak-detection-threshold: 60000
       connection-test-query: SELECT 1
+      data-source-properties:
+        # Lets String and enum values bind to PostgreSQL enum, citext, inet and jsonb columns
+        stringtype: unspecified
 
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     generate-ddl: false
+    # The schema is owned by the SQL scripts, not by the application: Hibernate
+    # neither creates nor checks it (EntityMappingTest checks every entity instead).
     hibernate:
       ddl-auto: none
     show-sql: false
     properties:
       hibernate:
-        default_schema: healthram
         format_sql: false
         jdbc:
           batch_size: 50
         order_inserts: true
         order_updates: true
     open-in-view: false
-
-  # ── Flyway migrations ───────────────────────────────────────────────────
-  flyway:
-    enabled: true
-    baseline-on-migrate: true
-    locations: classpath:db/migration
-    schemas: healthram
-    default-schema: healthram
-    validate-on-migrate: false
 
   # ── Redis ───────────────────────────────────────────────────────────────
   data:
@@ -207,20 +263,21 @@ resilience4j:
         timeout-duration: 5s
 
 # ── Actuator & Monitoring ─────────────────────────────────────────────────
+# Only health, info and prometheus are exposed. health/info are public (probes);
+# every other endpoint requires the ADMIN role (see SecurityConfig).
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,mappings,env
+        include: health,info,prometheus
       base-path: /actuator
   endpoint:
     health:
-      show-details: always
-      show-components: always
+      show-details: when-authorized
+      show-components: when-authorized
+      roles: ADMIN
       probes:
         enabled: true
-    prometheus:
-      enabled: true
   health:
     redis:
       enabled: true
@@ -237,24 +294,44 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
-      environment: ${spring.profiles.active}
+      environment: ${spring.profiles.active:none}
     distribution:
       percentiles-histogram:
         http.server.requests: true
-    export:
-      prometheus:
-        enabled: true
 
 # ── OpenAPI / Swagger ─────────────────────────────────────────────────────
+# Off by default; on in local/test, forced off in prod. API consumers get the
+# spec generated at build time: target/openapi/openapi.json (OpenApiContractTest).
 springdoc:
   api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
     path: /v3/api-docs
+    version: openapi_3_1
   swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
     path: /swagger-ui.html
+    # Serve only our spec, never the Petstore demo URL
+    disable-swagger-default-url: true
+    # Tokens live in browser memory only, not localStorage
+    persist-authorization: false
     display-request-duration: true
+    doc-expansion: none
+    default-models-expand-depth: 1
+    filter: true
+    try-it-out-enabled: true
     tags-sorter: alpha
     operations-sorter: alpha
+  # Document only the public API, not /error or actuator
+  paths-to-match: /v1/**, /.well-known/**
   show-actuator: false
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  # Error responses are documented by OpenApiConfig from ErrorCode, not inferred
+  # from the @ControllerAdvice methods
+  override-with-generic-response: false
+  # Stable key order and formatting, so spec diffs in review show real changes only
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
 
 # ── Logging ───────────────────────────────────────────────────────────────
 logging:
@@ -264,4 +341,3 @@ logging:
     org.hibernate.SQL: WARN
     org.springframework.kafka: INFO
     org.springframework.data.redis: WARN
-    org.flywaydb: INFO

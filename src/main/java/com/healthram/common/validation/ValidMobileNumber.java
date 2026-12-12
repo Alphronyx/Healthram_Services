@@ -11,26 +11,34 @@ import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 /**
- * Custom Jakarta constraint that validates an Indian 10-digit mobile number.
- *
- * <p>Accepts numbers with or without the {@code +91} / {@code 91} country code prefix.
- *
- * <p>Usage:
- *
- * <pre>{@code
- * @ValidMobileNumber
- * private String mobileNumber;
- * }</pre>
+ * Validates that a string is an Indian mobile number accepted by {@link
+ * com.healthram.common.util.PhoneNumbers#normalize(String)}. {@code null} is valid; combine with
+ * {@code @NotBlank} to make the field required.
  */
 @Documented
 @Constraint(validatedBy = MobileNumberValidator.class)
-@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidMobileNumber {
 
-  String message() default "Mobile number must be a valid 10-digit Indian number";
+  /**
+   * Returns the violation message.
+   *
+   * @return the message
+   */
+  String message() default "must be a valid 10-digit Indian mobile number";
 
+  /**
+   * Returns the validation groups.
+   *
+   * @return the groups
+   */
   Class<?>[] groups() default {};
 
+  /**
+   * Returns the constraint payload.
+   *
+   * @return the payload
+   */
   Class<? extends Payload>[] payload() default {};
 }
