@@ -62,3 +62,6 @@ scratch/
 /dev/
 /docs/
 /scripts/
+
+### Local Spring config with real passwords (overrides src/main/resources) ###
+/config/

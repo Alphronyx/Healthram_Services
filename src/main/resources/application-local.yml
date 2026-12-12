@@ -10,11 +10,12 @@
 spring:
   # Local PostgreSQL with the schema already created by the SQL scripts
   # (00_… to 21_…); the application never creates or changes tables.
-  # Override with DB_URL / DB_USERNAME / DB_PASSWORD if your setup differs.
+  # Your own password goes in config/application-local.yml (ignored by git)
+  # or in the DB_URL / DB_USERNAME / DB_PASSWORD environment variables.
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/healthram_dev}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:P$um@nth5789}
+    password: ${DB_PASSWORD:change-me}
   jpa:
     show-sql: true
     properties:
