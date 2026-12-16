@@ -17,7 +17,9 @@ spring:
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:change-me}
   jpa:
-    show-sql: true
+    # SQL is logged once, by the org.hibernate.SQL logger below (with the trace id);
+    # show-sql would print every statement a second time.
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -36,6 +38,10 @@ spring:
     bootstrap-servers: localhost:9092
 
 healthram:
+  # PDF links point here. From the Android emulator use
+  # API_PUBLIC_BASE_URL=http://10.0.2.2:8080/healthram/api/
+  legal:
+    public-base-url: ${API_PUBLIC_BASE_URL:http://localhost:8080/healthram/api/}
   security:
     jwt:
       issuer: http://localhost:8080/healthram/api
@@ -56,6 +62,8 @@ healthram:
     allowed-origins: http://localhost:3000,http://localhost:4200
 
 springdoc:
+  # Build the API description at start, not on the first Swagger click (about 7 s).
+  pre-loading-enabled: true
   api-docs:
     enabled: true
   swagger-ui:

@@ -4,6 +4,9 @@ package com.healthram.common.util;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+import com.healthram.common.exception.ErrorCode;
+import com.healthram.common.exception.HealthRamException;
+
 /**
  * Normalises and masks Indian mobile numbers.
  *
@@ -35,6 +38,19 @@ public final class PhoneNumbers {
     }
     var matcher = INDIAN_MOBILE.matcher(SEPARATORS.matcher(raw.strip()).replaceAll(""));
     return matcher.matches() ? Optional.of(COUNTRY_CODE + matcher.group(1)) : Optional.empty();
+  }
+
+  /**
+   * Normalises a mobile number that has already passed request validation.
+   *
+   * @param raw the number as entered by the user
+   * @return the E.164 number
+   * @throws HealthRamException with {@code VALIDATION_FAILED} if it is not a valid mobile number
+   */
+  public static String require(String raw) {
+    return normalize(raw)
+        .orElseThrow(
+            () -> new HealthRamException(ErrorCode.VALIDATION_FAILED, "invalid mobile number"));
   }
 
   /**

@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.healthram.domain.reference.enums.AllergenKind;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,9 +30,8 @@ public class Allergen {
   @Column(nullable = false)
   private String name;
 
-  /** {@code drug_class}, {@code drug}, {@code food} or {@code other}. */
   @Column(nullable = false)
-  private String kind;
+  private AllergenKind kind;
 
   private UUID parentId;
 

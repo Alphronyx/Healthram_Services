@@ -11,7 +11,11 @@ public enum AuthMethod {
   /** SMS one-time code (consumers). */
   OTP("otp", List.of("otp", "sms")),
   /** Password plus authenticator-app code (staff). */
-  PASSWORD_TOTP("pwd+totp", List.of("pwd", "otp", "mfa"));
+  PASSWORD_TOTP("pwd+totp", List.of("pwd", "otp", "mfa")),
+  /** PIN plus a key held in the phone's secure hardware (consumers). */
+  PIN("pin", List.of("pin", "hwk", "mfa")),
+  /** Fingerprint or face check that unlocks a key in the phone's secure hardware (consumers). */
+  BIOMETRIC("biometric", List.of("user", "hwk", "mfa"));
 
   private final String dbValue;
   private final List<String> amr;

@@ -29,7 +29,18 @@ class EntityMappingTest extends SecurityIntegrationTest {
 
   /** Entities whose tables or views have no rows in the sample data. */
   private static final List<String> MAY_BE_EMPTY =
-      List.of("AbdmConsentArtefact", "PatientStatusHistory", "FhirMapping", "AccountPersona");
+      List.of(
+          "AbdmConsentArtefact",
+          "PatientStatusHistory",
+          "FhirMapping",
+          "AccountPersona",
+          "DeviceSignIn",
+          "SupportContact",
+          "AppAttestKey",
+          "SupportCallback",
+          "SupportCallbackAttempt",
+          "NotificationPreference",
+          "DataRequest");
 
   @Autowired private EntityManager entityManager;
   @Autowired private TransactionTemplate transactionTemplate;

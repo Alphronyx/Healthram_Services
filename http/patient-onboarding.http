@@ -1,0 +1,224 @@
+### HealthRam patient flow, end to end (IntelliJ HTTP Client)
+#
+# How to use:
+#   1. Start "HealthRam (local)". Pick the "local" environment at the top of this editor.
+#   2. Set @mobile below to a number (a new one gives a new account; 5 OTPs per number per hour).
+#   3. Run request 1. Copy the 6-digit OTP from the backend console
+#      ("[LOCAL ONLY – SMS NOT SENT] ... 123456 is your HealthRam sign-in code") into @otp.
+#   4. Run requests 2 onwards one by one (green arrow), or all at once from request 2.
+#      Tokens, patient id and consent ids are saved between requests automatically.
+#
+# A number that already has its own profile gets 409 HRPAT001 on request 5: use a new number,
+# or skip 5 and 6 and run from 7.
+
+@mobile = 8555039464
+@otp = 000000
+@pincode = 751001
+# Screen 1.1: en, hi or or. The OTP SMS and the account use it.
+@language = en
+
+### 0. Languages for screen 1.1
+GET {{baseUrl}}/v1/languages
+
+### 0b. App settings: OTP rules, PIN rules and the helpline (screens 1.2 to 1.4)
+GET {{baseUrl}}/v1/app-config
+
+### 1. Send the sign-in OTP (screen 1.2)
+POST {{baseUrl}}/v1/auth/otp
+Content-Type: application/json
+
+{ "mobileNumber": "{{mobile}}", "language": "{{language}}" }
+
+> {%
+  client.test("OTP sent", () => client.assert(response.status === 200, "status " + response.status));
+%}
+
+### 2. Verify the OTP: gets the tokens (screen 1.3)
+POST {{baseUrl}}/v1/auth/otp/verify
+Content-Type: application/json
+
+{
+  "mobileNumber": "{{mobile}}",
+  "otp": "{{otp}}",
+  "language": "{{language}}",
+  "device": { "platform": "WEB", "installationId": "http-client-{{mobile}}", "label": "IntelliJ HTTP Client" }
+}
+
+> {%
+  client.test("signed in", () => client.assert(response.status === 200, "status " + response.status));
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+  client.log("nextStep = " + response.body.nextStep);
+%}
+
+### 3. Delivery check for the PIN code (screen 1.8)
+GET {{baseUrl}}/v1/service-areas/{{pincode}}
+Authorization: Bearer {{accessToken}}
+
+### 4. Consent options and Terms/Privacy versions (screen 1.12)
+GET {{baseUrl}}/v1/enrollment/consents?language=en
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.test("consents loaded", () => client.assert(response.status === 200, "status " + response.status));
+  client.global.set("termsId", response.body.terms.id);
+  client.global.set("privacyId", response.body.privacy.id);
+  client.global.set("optionTextIds", JSON.stringify(response.body.options.map(o => o.textId)));
+%}
+
+### 5. Create account, Myself (screen 1.12, Create account)
+POST {{baseUrl}}/v1/enrollment/self
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "person": { "fullName": "Test Patient", "dateOfBirth": "1985-05-20", "gender": "FEMALE" },
+  "address": {
+    "label": "HOME", "line1": "14, 3rd Cross", "area": "Saheed Nagar",
+    "pincode": "{{pincode}}", "city": "Bhubaneswar", "state": "Odisha"
+  },
+  "consents": {
+    "termsDocumentId": "{{termsId}}",
+    "privacyDocumentId": "{{privacyId}}",
+    "termsAndPrivacyAccepted": true,
+    "choices": {
+      "HEALTH_DATA_PROCESSING": true, "PHARMACY_SHARING": true, "PAYMENT_PARTNER_SHARING": true,
+      "WHATSAPP_REMINDERS": false, "WHATSAPP_ORDER_UPDATES": true, "MARKETING": false
+    },
+    "optionTextIds": {{optionTextIds}}
+  },
+  "channel": "WEB"
+}
+
+> {%
+  client.test("account created", () => client.assert(response.status === 201, "status " + response.status));
+  client.global.set("patientId", response.body.patient.patientId);
+%}
+
+### 6. Refresh the token: now with the patient role (required after 5)
+POST {{baseUrl}}/v1/auth/token/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+> {%
+  client.test("refreshed", () => client.assert(response.status === 200, "status " + response.status));
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 7. Who am I: profiles on this login (screens 1.14, 2.10)
+GET {{baseUrl}}/v1/me
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.test("me", () => client.assert(response.status === 200, "status " + response.status));
+  // For an existing account (5 skipped): take its own profile.
+  const self = (response.body.patients || []).find(p => p.self);
+  if (self) client.global.set("patientId", self.patientId);
+%}
+
+### 8. Read the profile (Account 5.1)
+GET {{baseUrl}}/v1/patients/{{patientId}}/profile
+Authorization: Bearer {{accessToken}}
+
+### 9. Edit the profile (Account 5.2)
+PATCH {{baseUrl}}/v1/patients/{{patientId}}/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "largeText": true }
+
+### 10. Allergen suggestions (screen 1.10, typing)
+GET {{baseUrl}}/v1/allergens?category=MEDICINE&q=peni&limit=10
+Authorization: Bearer {{accessToken}}
+
+> {%
+  if (response.body.length > 0) client.global.set("allergenId", response.body[0].id);
+%}
+
+### 11. Save allergies, conditions, pregnancy (screen 1.10, Next)
+PUT {{baseUrl}}/v1/patients/{{patientId}}/health-profile
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "hasAllergies": "YES",
+  "allergies": [ { "allergenId": "{{allergenId}}" }, { "category": "OTHER", "freeText": "Perfume" } ],
+  "conditions": "Diabetes",
+  "pregnancy": "NO"
+}
+
+> {%
+  client.test("health profile saved", () => client.assert(response.status === 200, "status " + response.status));
+%}
+
+### 12. Read the health profile
+GET {{baseUrl}}/v1/patients/{{patientId}}/health-profile
+Authorization: Bearer {{accessToken}}
+
+### 13. Medicine suggestions (screen 1.11, typing)
+GET {{baseUrl}}/v1/medicines?q=glyco&limit=10
+Authorization: Bearer {{accessToken}}
+
+> {%
+  if (response.body.length > 0) client.global.set("medicineId", response.body[0].id);
+%}
+
+### 14. Save current medicines (screen 1.11, Submit)
+PUT {{baseUrl}}/v1/patients/{{patientId}}/current-medicines
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "takesMedicines": true,
+  "medicines": [
+    { "medicineId": "{{medicineId}}", "morning": true, "night": true, "foodTiming": "AFTER_FOOD" },
+    { "name": "Thyronorm 50", "morning": true, "foodTiming": "BEFORE_FOOD", "doseQuantity": 0.5 }
+  ]
+}
+
+> {%
+  client.test("medicines saved", () => client.assert(response.status === 200, "status " + response.status));
+%}
+
+### 15. Read current medicines
+GET {{baseUrl}}/v1/patients/{{patientId}}/current-medicines
+Authorization: Bearer {{accessToken}}
+
+### 16. Privacy and my data: read consents
+GET {{baseUrl}}/v1/patients/{{patientId}}/consents
+Authorization: Bearer {{accessToken}}
+
+> {%
+  const marketing = response.body.purposes.find(p => p.option.kind === "MARKETING");
+  client.global.set("marketingTextId", marketing.option.textId);
+%}
+
+### 17. Turn marketing on (a switch)
+PUT {{baseUrl}}/v1/patients/{{patientId}}/consents/MARKETING
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "granted": true, "textId": "{{marketingTextId}}", "channel": "WEB" }
+
+> {%
+  client.test("consent changed", () => client.assert(response.status === 200, "status " + response.status));
+%}
+
+### 18. Turning a required purpose off is refused (expect 409 HRCNS004)
+PUT {{baseUrl}}/v1/patients/{{patientId}}/consents/PHARMACY_SHARING
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "granted": false, "channel": "WEB" }
+
+> {%
+  client.test("required consent locked", () => client.assert(response.status === 409, "status " + response.status));
+%}
+
+### 19. Public: languages (screen 1.1)
+GET {{baseUrl}}/v1/languages
+
+### 20. Public: latest Terms of Use (screen 1.5)
+GET {{baseUrl}}/v1/legal-documents/terms/latest?language=en

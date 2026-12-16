@@ -61,7 +61,11 @@ public class OtpServiceImpl implements OtpService {
   /** {@inheritDoc} */
   @Override
   public OtpDispatch issue(
-      OtpPurpose purpose, String mobileE164, UUID userId, ClientContext client) {
+      OtpPurpose purpose,
+      String mobileE164,
+      UUID userId,
+      String languageCode,
+      ClientContext client) {
     var settings = authProperties.otp();
     rateLimitGuard.perClientIp("otp-send", settings.maxSendsPerIpPerHour(), client);
     rateLimitGuard.perSubject(
@@ -101,7 +105,7 @@ public class OtpServiceImpl implements OtpService {
 
     var masked = PhoneNumbers.mask(mobileE164);
     try {
-      smsService.sendOtp(mobileE164, otp, settings.ttl().toMinutes());
+      smsService.sendOtp(mobileE164, languageCode, otp, settings.ttl().toMinutes());
     } catch (RuntimeException e) {
       // Not sent: remove it, so that the user can ask again at once.
       transactionTemplate.executeWithoutResult(tx -> challengeRepository.delete(challenge));
@@ -110,32 +114,32 @@ public class OtpServiceImpl implements OtpService {
           : new HealthRamException(ErrorCode.SERVICE_UNAVAILABLE, "SMS gateway failed: " + e);
     }
     auditLogger.record(SecurityEvent.OTP_SENT, userId, masked, client, purpose.name());
-    return new OtpDispatch(masked, expiresAt, settings.resendCooldown());
+    return new OtpDispatch(masked, expiresAt, settings.ttl(), settings.resendCooldown());
   }
 
   /** {@inheritDoc} */
   @Override
-  public void verify(OtpPurpose purpose, String mobileE164, String otp, ClientContext client) {
+  public UUID verify(OtpPurpose purpose, String mobileE164, String otp, ClientContext client) {
     rateLimitGuard.perClientIp(
         "otp-verify", authProperties.otp().maxVerifiesPerIpPerHour(), client);
     var now = clock.instant();
     OtpVerification outcome =
         transactionTemplate.execute(tx -> check(purpose, mobileE164, otp, now));
     var masked = PhoneNumbers.mask(mobileE164);
-    switch (outcome) {
-      case OtpVerification.Verified verified -> {
-        // Accepted; the caller records the sign-in.
-      }
+    return switch (outcome) {
+        // Accepted; the caller records what it proves.
+      case OtpVerification.Verified verified -> verified.challengeId();
       case OtpVerification.WrongCode wrong -> {
         auditLogger.record(SecurityEvent.OTP_FAILED, null, masked, client, purpose.name());
-        throw new HealthRamException(ErrorCode.INVALID_OTP, wrong.attemptsLeft());
+        throw new HealthRamException(ErrorCode.INVALID_OTP, wrong.attemptsLeft())
+            .withDetail("attemptsLeft", wrong.attemptsLeft());
       }
       case OtpVerification.Locked lock -> {
         auditLogger.record(SecurityEvent.OTP_LOCKED, null, masked, client, purpose.name());
         throw locked(lock.remaining());
       }
       case OtpVerification.NoActiveCode none -> throw new HealthRamException(ErrorCode.OTP_EXPIRED);
-    }
+    };
   }
 
   private OtpVerification check(OtpPurpose purpose, String mobileE164, String otp, Instant now) {

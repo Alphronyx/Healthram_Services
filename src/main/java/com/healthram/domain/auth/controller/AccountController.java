@@ -1,14 +1,20 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.domain.auth.controller;
 
+import jakarta.validation.Valid;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.healthram.common.exception.ErrorCode;
 import com.healthram.common.security.AuthenticatedUser;
 import com.healthram.config.openapi.ApiErrors;
 import com.healthram.config.openapi.OpenApiConfig;
+import com.healthram.domain.auth.dto.request.UpdateAccountRequest;
 import com.healthram.domain.auth.dto.response.MeResponse;
 import com.healthram.domain.auth.service.AccountService;
 
@@ -39,5 +45,32 @@ public class AccountController {
   @GetMapping("/v1/me")
   public MeResponse me(@AuthenticationPrincipal AuthenticatedUser user) {
     return accountService.me(user);
+  }
+
+  /**
+   * Changes the account holder's own name, for an account that only manages family members. An
+   * account with its own profile changes its name on that profile ({@code PATCH
+   * /v1/patients/{id}/profile}); the account follows.
+   *
+   * @param request the new name
+   * @param user the signed-in consumer
+   * @return the account afterwards
+   */
+  @Operation(
+      operationId = "updateMe",
+      summary = "Change the account holder's name",
+      security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH))
+  @ApiErrors({
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.ACCESS_DENIED,
+    ErrorCode.ACCOUNT_NOT_FOUND,
+    ErrorCode.ACCOUNT_NAME_FROM_PROFILE
+  })
+  @PreAuthorize("principal.consumer")
+  @PatchMapping("/v1/me")
+  public MeResponse update(
+      @Valid @RequestBody UpdateAccountRequest request,
+      @AuthenticationPrincipal AuthenticatedUser user) {
+    return accountService.rename(user, request);
   }
 }

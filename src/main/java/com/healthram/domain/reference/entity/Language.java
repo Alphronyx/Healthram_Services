@@ -30,4 +30,8 @@ public class Language {
 
   @Column(nullable = false)
   private boolean isActive;
+
+  /** Place in the list on screens 1.1 and 5.2; 1 is first. */
+  @Column(nullable = false)
+  private short displayOrder;
 }

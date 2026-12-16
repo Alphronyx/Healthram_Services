@@ -169,9 +169,33 @@ public class UserAccount {
     return deletedAt == null && (status == AccountStatus.ACTIVE || status == AccountStatus.PENDING);
   }
 
+  /**
+   * Changes the language the app and every SMS use.
+   *
+   * @param languageCode an active language, already checked
+   * @return {@code true} if it changed
+   */
+  public boolean changeLanguage(String languageCode) {
+    if (languageCode.equals(this.languageCode)) {
+      return false;
+    }
+    this.languageCode = languageCode;
+    return true;
+  }
+
   /** Activates a pending account, once its sign-in factors are complete. */
   public void activate() {
     this.status = AccountStatus.ACTIVE;
+  }
+
+  /**
+   * Changes the name shown in the apps, for example to the patient's name once the profile is
+   * created (it is the masked mobile number until then).
+   *
+   * @param displayName the new name
+   */
+  public void rename(String displayName) {
+    this.displayName = displayName;
   }
 
   /**

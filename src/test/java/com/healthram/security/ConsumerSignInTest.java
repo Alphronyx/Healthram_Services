@@ -212,6 +212,15 @@ class ConsumerSignInTest extends SecurityIntegrationTest {
   @Test
   @DisplayName("the number locked in the sample data cannot get an OTP")
   void sampleLockedNumber() throws Exception {
+    // The sample lock ends 5 minutes after the test database template was built. Renew it, so
+    // the test does not depend on how long the suite ran before it.
+    jdbc.sql(
+            """
+            UPDATE identity.otp_throttle SET locked_until = now() + interval '5 minutes'
+             WHERE mobile_e164 = '+91' || ?
+            """)
+        .param(LOCKED_NUMBER)
+        .update();
     post(SEND, Map.of("mobileNumber", LOCKED_NUMBER))
         .andExpect(status().isTooManyRequests())
         .andExpect(jsonPath("$.errorCode").value("HRAUTH007"));

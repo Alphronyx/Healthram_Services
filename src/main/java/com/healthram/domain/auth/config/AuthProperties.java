@@ -29,6 +29,9 @@ import com.healthram.common.security.Realm;
  * @param totp staff authenticator-app settings
  * @param sessions session lifetimes per realm; both realms must have an entry
  * @param invitation staff invitation settings
+ * @param deviceSignIn PIN and biometric sign-in settings
+ * @param sessionNotKept the consumer session when "Keep me signed in on this phone" is unticked:
+ *     short, and the phone is not remembered
  */
 @Validated
 @ConfigurationProperties(prefix = "healthram.auth")
@@ -38,7 +41,9 @@ public record AuthProperties(
     @Valid @NotNull Password password,
     @Valid @NotNull Totp totp,
     @NotNull Map<Realm, @Valid SessionPolicy> sessions,
-    @Valid @NotNull Invitation invitation) {
+    @Valid @NotNull Invitation invitation,
+    @Valid @NotNull DeviceSignIn deviceSignIn,
+    @Valid @NotNull SessionPolicy sessionNotKept) {
 
   /**
    * Returns the session policy of a realm.
@@ -139,9 +144,8 @@ public record AuthProperties(
   /**
    * Session lifetimes for one realm.
    *
-   * <p>For consumers, "Keep me signed in" replaces the idle and absolute timeouts with the number
-   * of days in the runtime setting {@code consumer.session.keep_signed_in_days} (7 by default,
-   * changeable by operations in admin screen 9.6).
+   * <p>A consumer who unticks "Keep me signed in on this phone" (screen 1.3) gets {@code
+   * sessionNotKept} instead.
    *
    * @param accessTokenTtl lifetime of an access token; keep short, since it cannot be recalled
    *     faster than this without a revocation check
@@ -192,4 +196,23 @@ public record AuthProperties(
           && (acceptUrl.startsWith("https://") || acceptUrl.startsWith("http://localhost"));
     }
   }
+
+  /**
+   * PIN, fingerprint and face sign-in on a phone that first signed in with an OTP (screen 1.3 "Keep
+   * me signed in on this phone").
+   *
+   * @param pinLength digits in a PIN, 4 to 6
+   * @param lifetime how long the phone may sign in without an OTP, from when it was set up
+   * @param enableWithin how soon after an OTP sign-in the phone may turn it on
+   * @param challengeTtl how long a sign-in challenge is valid
+   * @param maxFailedAttempts wrong PINs before PIN sign-in on the phone is turned off
+   * @param maxAttemptsPerIpPerHour challenges and sign-ins allowed per client IP per hour
+   */
+  public record DeviceSignIn(
+      @Min(4) @Max(6) int pinLength,
+      @NotNull Duration lifetime,
+      @NotNull Duration enableWithin,
+      @NotNull Duration challengeTtl,
+      @Min(1) @Max(10) int maxFailedAttempts,
+      @Min(1) int maxAttemptsPerIpPerHour) {}
 }

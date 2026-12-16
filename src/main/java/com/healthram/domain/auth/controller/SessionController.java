@@ -42,6 +42,9 @@ public class SessionController {
   /** Reason stored on sessions ended by "sign out of all devices". */
   static final String SIGN_OUT_EVERYWHERE = "sign_out_everywhere";
 
+  /** Why sessions end on "Sign out of all other devices" (5.6). */
+  static final String SIGN_OUT_OTHERS = "sign_out_others";
+
   private final SessionService sessionService;
   private final Clock clock;
 
@@ -97,6 +100,27 @@ public class SessionController {
       @AuthenticationPrincipal AuthenticatedUser user, HttpServletRequest httpRequest) {
     sessionService.revokeAll(
         user.userId(), null, SIGN_OUT_EVERYWHERE, ClientContext.from(httpRequest));
+  }
+
+  /**
+   * Signs out of every other device, keeping this one ("Sign out of all other devices", 5.6).
+   *
+   * @param user the authenticated user
+   * @param httpRequest the HTTP request, for client details
+   */
+  @Operation(
+      operationId = "signOutOtherSessions",
+      summary = "Sign out of all other devices",
+      security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH))
+  @PostMapping("/v1/me/sessions/sign-out-others")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void signOutOthers(
+      @AuthenticationPrincipal AuthenticatedUser user, HttpServletRequest httpRequest) {
+    sessionService.revokeAll(
+        user.userId(),
+        UUID.fromString(user.sessionId()),
+        SIGN_OUT_OTHERS,
+        ClientContext.from(httpRequest));
   }
 
   /**

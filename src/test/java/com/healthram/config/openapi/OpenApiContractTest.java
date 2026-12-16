@@ -43,7 +43,16 @@ class OpenApiContractTest extends SecurityIntegrationTest {
           "verifyStaffMfa",
           "refreshToken",
           "getJwks",
-          "acceptStaffInvitation");
+          "getAppConfig",
+          "getAttestationChallenge",
+          "registerAppAttestKey",
+          "getDeviceSignInPolicy",
+          "getDeviceSignInChallenge",
+          "verifyDeviceSignIn",
+          "acceptStaffInvitation",
+          "getLatestLegalDocument",
+          "getLegalDocumentPdf",
+          "listLanguages");
 
   private static final Set<String> HTTP_METHODS =
       Set.of("get", "put", "post", "delete", "patch", "head", "options", "trace");

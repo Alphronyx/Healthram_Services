@@ -27,4 +27,20 @@ public interface AccountPatientAccessRepository
    * @return {@code true} if at least one live link exists
    */
   boolean existsByAccountId(UUID accountId);
+
+  /**
+   * Reports whether the account has a live link to its own profile.
+   *
+   * @param accountId the consumer account
+   * @return {@code true} if it has its own profile
+   */
+  boolean existsByAccountIdAndIsSelfTrue(UUID accountId);
+
+  /**
+   * Lists the other accounts that may act for a patient: caregivers and family (5.1, 5.5).
+   *
+   * @param patientId the patient
+   * @return the live links that are not the patient's own login, by account name
+   */
+  List<AccountPatientAccess> findByPatientIdAndIsSelfFalseOrderByAccountNameAsc(UUID patientId);
 }

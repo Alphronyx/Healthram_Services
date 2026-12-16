@@ -8,6 +8,7 @@ import com.healthram.common.exception.HealthRamException;
 import com.healthram.common.security.AuthenticatedUser;
 import com.healthram.common.security.Realm;
 import com.healthram.common.web.ClientContext;
+import com.healthram.domain.auth.enums.AuthMethod;
 import com.healthram.domain.auth.model.DeviceInfo;
 import com.healthram.domain.auth.model.IssuedTokens;
 import com.healthram.domain.auth.model.SessionView;
@@ -29,7 +30,39 @@ public interface SessionService {
    * @param client the client
    * @return the first tokens
    */
-  IssuedTokens start(UUID userId, Realm realm, DeviceInfo device, ClientContext client);
+  default IssuedTokens start(UUID userId, Realm realm, DeviceInfo device, ClientContext client) {
+    return start(
+        userId,
+        realm,
+        device,
+        realm == Realm.WORKFORCE ? AuthMethod.PASSWORD_TOTP : AuthMethod.OTP,
+        client);
+  }
+
+  /**
+   * Starts a session after a completed sign-in, in the caller's transaction if there is one. A live
+   * session of the same device is ended: one device, one session.
+   *
+   * @param userId the account
+   * @param realm the account's realm
+   * @param device the device, or {@code null} if the client did not identify one
+   * @param method how the user signed in
+   * @param client the client
+   * @return the first tokens
+   */
+  IssuedTokens start(
+      UUID userId, Realm realm, DeviceInfo device, AuthMethod method, ClientContext client);
+
+  /**
+   * Starts a consumer session after an OTP sign-in with "Keep me signed in on this phone" unticked
+   * (screen 1.3): short-lived, and not tied to the phone, so that PIN or fingerprint sign-in cannot
+   * be set up on it and the phone is not listed as one of the patient's devices.
+   *
+   * @param userId the consumer account
+   * @param client the client
+   * @return the first tokens
+   */
+  IssuedTokens startNotKept(UUID userId, ClientContext client);
 
   /**
    * Exchanges a refresh token for new tokens. The presented token stops working; presenting it

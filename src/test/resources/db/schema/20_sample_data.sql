@@ -144,24 +144,24 @@ INSERT INTO identity.login_event (occurred_at, user_id, mobile_e164, event, clie
 -- Patients
 -- ---------------------------------------------------------------------
 INSERT INTO patient.patient (id, full_name, date_of_birth, gender, mobile_e164, language_code,
-                             enrollment_status, primary_pharmacy_id, assisted_packaging, large_text) VALUES
+                             enrollment_status, primary_pharmacy_id, assisted_packaging, text_size) VALUES
     -- Patient managing herself (diabetes, hypertension). Starts in 'started'; see the updates below.
     ('b0000000-0000-4000-8000-000000000001', 'Sunita Mohanty', DATE '1968-04-12', 'female', '+919437000001', 'or',
-     'started', 'f0000000-0000-4000-8000-000000000001', false, false),
+     'started', 'f0000000-0000-4000-8000-000000000001', false, 'normal'),
     -- Her son: a patient himself AND caregiver for his parents.
     ('b0000000-0000-4000-8000-000000000002', 'Rajesh Mohanty', DATE '1992-09-03', 'male', '+919437000002', 'en',
-     'active', 'f0000000-0000-4000-8000-000000000001', false, false),
+     'active', 'f0000000-0000-4000-8000-000000000001', false, 'normal'),
     -- Assisted patient: 81, no phone, needs packaging help. No account.
     ('b0000000-0000-4000-8000-000000000003', 'Bijay Mohanty', DATE '1945-01-20', 'male', NULL, 'or',
-     'active', 'f0000000-0000-4000-8000-000000000001', true, true),
+     'active', 'f0000000-0000-4000-8000-000000000001', true, 'large'),
     -- Minors with their mother as guardian. Rohan turns 18 on 2026-12-25.
     ('b0000000-0000-4000-8000-000000000004', 'Ananya Das', DATE '2011-06-30', 'female', NULL, 'hi',
-     'active', NULL, false, false),
+     'active', NULL, false, 'normal'),
     ('b0000000-0000-4000-8000-000000000005', 'Rohan Das', DATE '2008-12-25', 'male', NULL, 'hi',
-     'active', NULL, false, false),
+     'active', NULL, false, 'normal'),
     -- HealthRam pharmacist as a patient (her consumer account).
     ('b0000000-0000-4000-8000-000000000006', 'Subhashree Panda', DATE '1988-11-02', 'female', '+919437000004', 'en',
-     'active', NULL, false, false);
+     'active', NULL, false, 'normal');
 
 -- Sunita's enrollment steps: each change lands in patient.status_history.
 SELECT set_config('app.reason', 'Consents captured in app', true);
@@ -243,14 +243,19 @@ SELECT v.account_id, v.patient_id, v.relationship, v.relationship = 'self', v.sc
 -- ---------------------------------------------------------------------
 -- Profiles: addresses, allergies, conditions
 -- ---------------------------------------------------------------------
-INSERT INTO patient.address (patient_id, label, recipient_name, recipient_mobile, line1, area, landmark, city, state, pincode, is_default) VALUES
-    ('b0000000-0000-4000-8000-000000000001', 'Home', 'Sunita Mohanty', '+919437000001', 'House 44, Lane 3', 'Saheed Nagar', 'Near Ram Mandir', 'Bhubaneswar', 'Odisha', '751001', true),
-    ('b0000000-0000-4000-8000-000000000002', 'Home', 'Rajesh Mohanty', '+919437000002', 'Flat 6B, Utkal Residency', 'Patia', NULL, 'Bhubaneswar', 'Odisha', '751024', true),
-    ('b0000000-0000-4000-8000-000000000003', 'Home', 'Rajesh Mohanty', '+919437000002', 'House 44, Lane 3', 'Saheed Nagar', 'Near Ram Mandir', 'Bhubaneswar', 'Odisha', '751001', true),
-    ('b0000000-0000-4000-8000-000000000004', 'Home', 'Priya Das', '+919437000003', '17 Buxi Bazaar', 'Buxi Bazaar', NULL, 'Cuttack', 'Odisha', '753001', true),
-    ('b0000000-0000-4000-8000-000000000005', 'Home', 'Priya Das', '+919437000003', '17 Buxi Bazaar', 'Buxi Bazaar', NULL, 'Cuttack', 'Odisha', '753001', true),
+INSERT INTO patient.address (patient_id, label, label_name, recipient_name, recipient_mobile, line1, area, landmark, city, state, pincode, is_default) VALUES
+    ('b0000000-0000-4000-8000-000000000001', 'home', NULL, 'Sunita Mohanty', '+919437000001', 'House 44, Lane 3', 'Saheed Nagar', 'Near Ram Mandir', 'Bhubaneswar', 'Odisha', '751001', true),
+    ('b0000000-0000-4000-8000-000000000002', 'home', NULL, 'Rajesh Mohanty', '+919437000002', 'Flat 6B, Utkal Residency', 'Patia', NULL, 'Bhubaneswar', 'Odisha', '751024', true),
+    ('b0000000-0000-4000-8000-000000000003', 'home', NULL, 'Rajesh Mohanty', '+919437000002', 'House 44, Lane 3', 'Saheed Nagar', 'Near Ram Mandir', 'Bhubaneswar', 'Odisha', '751001', true),
+    ('b0000000-0000-4000-8000-000000000004', 'home', NULL, 'Priya Das', '+919437000003', '17 Buxi Bazaar', 'Buxi Bazaar', NULL, 'Cuttack', 'Odisha', '753001', true),
+    ('b0000000-0000-4000-8000-000000000005', 'home', NULL, 'Priya Das', '+919437000003', '17 Buxi Bazaar', 'Buxi Bazaar', NULL, 'Cuttack', 'Odisha', '753001', true),
     -- Unserved PIN code: allowed on an address, flagged at checkout.
-    ('b0000000-0000-4000-8000-000000000006', 'Parents', 'Subhashree Panda', '+919437000004', 'Gandhi Nagar 2nd Lane', NULL, NULL, 'Berhampur', 'Odisha', '760001', false);
+    ('b0000000-0000-4000-8000-000000000006', 'other', 'Parents', 'Subhashree Panda', '+919437000004', 'Gandhi Nagar 2nd Lane', NULL, NULL, 'Berhampur', 'Odisha', '760001', false);
+
+-- Screen 1.9: Subhashree asked to be told when delivery starts at her parents' Berhampur
+-- address. Not her default address, so it is not sent even when 760001 opens.
+INSERT INTO patient.delivery_waitlist (patient_id, account_id, pincode, mobile_e164, language_code, requested_at, next_attempt_at) VALUES
+    ('b0000000-0000-4000-8000-000000000006', 'c0000000-0000-4000-8000-000000000004', '760001', '+919437000004', 'en', now() - interval '3 days', now() - interval '3 days');
 
 INSERT INTO patient.allergy_declaration (patient_id, has_allergies) VALUES
     ('b0000000-0000-4000-8000-000000000001', 'yes'),
@@ -260,11 +265,15 @@ INSERT INTO patient.allergy_declaration (patient_id, has_allergies) VALUES
     ('b0000000-0000-4000-8000-000000000005', 'no'),
     ('b0000000-0000-4000-8000-000000000006', 'no');
 
-INSERT INTO patient.allergy (patient_id, allergen_id, free_text, reaction, verification, verified_by, verified_at) VALUES
-    ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', NULL, 'Rash and swelling', 'pharmacist_verified',
+INSERT INTO patient.allergy (patient_id, allergen_id, free_text, kind, reaction, verification, verified_by, verified_at) VALUES
+    ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', NULL, 'drug_class', 'Rash and swelling', 'pharmacist_verified',
      'e0000000-0000-4000-8000-000000000001', now() - interval '25 days'),
-    ('b0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004', NULL, 'Hives', 'patient_reported', NULL, NULL),
-    ('b0000000-0000-4000-8000-000000000003', NULL, 'Some painkiller, name not known', 'Stomach upset', 'patient_reported', NULL, NULL);
+    ('b0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004', NULL, 'food', 'Hives', 'patient_reported', NULL, NULL),
+    ('b0000000-0000-4000-8000-000000000003', NULL, 'Some painkiller, name not known', 'drug', 'Stomach upset', 'patient_reported', NULL, NULL);
+
+-- Sunita answered the pregnancy question on 1.10 herself.
+INSERT INTO patient.pregnancy_status (patient_id, status, declared_by) VALUES
+    ('b0000000-0000-4000-8000-000000000001', 'no', 'c0000000-0000-4000-8000-000000000001');
 
 INSERT INTO patient.condition (patient_id, description, icd10_code, verification, verified_by, verified_at) VALUES
     ('b0000000-0000-4000-8000-000000000001', 'Type 2 diabetes',      'E11.9', 'pharmacist_verified', 'e0000000-0000-4000-8000-000000000001', now() - interval '25 days'),

@@ -14,6 +14,8 @@ import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.generator.EventType;
 
+import com.healthram.domain.patient.dto.request.GuardianRequest;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -53,4 +55,32 @@ public class Guardian {
 
   @Column(nullable = false)
   private boolean isActive;
+
+  /**
+   * Records the guardian of a minor, whose phone was proved by OTP. The database sets {@code
+   * ends_on} to the patient's 18th birthday and refuses a guardian for an adult.
+   *
+   * @param patientId the minor
+   * @param request the guardian
+   * @param mobileE164 the guardian's mobile number in E.164 form
+   * @param otpChallengeId the OTP the guardian entered
+   * @param verifiedAt when it was verified
+   * @return the new, unsaved guardian
+   */
+  public static Guardian consented(
+      UUID patientId,
+      GuardianRequest request,
+      String mobileE164,
+      UUID otpChallengeId,
+      Instant verifiedAt) {
+    var guardian = new Guardian();
+    guardian.patientId = patientId;
+    guardian.guardianName = request.name().strip();
+    guardian.relationship = request.relationship().dbValue();
+    guardian.mobileE164 = mobileE164;
+    guardian.otpChallengeId = otpChallengeId;
+    guardian.verifiedAt = verifiedAt;
+    guardian.isActive = true;
+    return guardian;
+  }
 }

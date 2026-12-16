@@ -99,4 +99,9 @@ public class Device {
     }
     this.lastActiveAt = now;
   }
+
+  /** Marks the device as trusted: the user set up PIN or fingerprint sign-in on it. */
+  public void trust() {
+    this.trusted = true;
+  }
 }

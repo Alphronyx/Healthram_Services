@@ -7,7 +7,9 @@
 #   JWT_ISSUER, JWT_SIGNING_PRIVATE_KEY, JWT_SIGNING_PUBLIC_KEY
 #   OTP_HASH_SECRET            (32+ random characters)
 #   CORS_ALLOWED_ORIGINS       (comma-separated exact origins)
-# A production SmsService bean (DLT-registered gateway) must also exist.
+#   SMS_PROVIDER               (fast2sms or twilio; 'log' does not start here)
+#   For fast2sms: FAST2SMS_API_KEY, FAST2SMS_ROUTE=dlt, FAST2SMS_SENDER_ID,
+#                 FAST2SMS_DLT_OTP, FAST2SMS_DLT_DELIVERY_AVAILABLE_EN (and _HI, _OR)
 # =============================================================================
 
 spring:

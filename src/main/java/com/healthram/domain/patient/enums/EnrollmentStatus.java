@@ -17,5 +17,20 @@ public enum EnrollmentStatus {
   /** Service paused. */
   PAUSED,
   /** Enrolment ended. */
-  CLOSED
+  CLOSED;
+
+  /**
+   * Returns the status shown to the patient (screen 5.1). Once the consents are given the patient
+   * may upload and order while the pharmacist's review is pending.
+   *
+   * @return the account state
+   */
+  public AccountState accountState() {
+    return switch (this) {
+      case STARTED, PENDING_CONSENT -> AccountState.PENDING;
+      case PENDING_PHARMACIST, ACTIVE -> AccountState.ACTIVE;
+      case PAUSED -> AccountState.SUSPENDED;
+      case CLOSED -> AccountState.CLOSED;
+    };
+  }
 }

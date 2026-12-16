@@ -244,6 +244,38 @@ public abstract class SecurityIntegrationTest {
   }
 
   /**
+   * Sends a JSON PUT with a bearer token.
+   *
+   * @param path the path below the context path
+   * @param accessToken the access token
+   * @param body the JSON body
+   * @return the result
+   */
+  protected ResultActions putAs(String path, String accessToken, Object body) {
+    return perform(
+        json(
+            MockMvcRequestBuilders.put(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken),
+            body));
+  }
+
+  /**
+   * Sends a JSON PATCH with a bearer token.
+   *
+   * @param path the path below the context path
+   * @param accessToken the access token
+   * @param body the JSON body
+   * @return the result
+   */
+  protected ResultActions patchAs(String path, String accessToken, Object body) {
+    return perform(
+        json(
+            MockMvcRequestBuilders.patch(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken),
+            body));
+  }
+
+  /**
    * Returns the access token of a sample staff member.
    *
    * @param email the e-mail address

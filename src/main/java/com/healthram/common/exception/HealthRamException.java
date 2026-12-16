@@ -1,6 +1,9 @@
 /* Copyright (C) 2026 HealthRam – All rights reserved. */
 package com.healthram.common.exception;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -15,6 +18,7 @@ public class HealthRamException extends RuntimeException {
 
   private final transient ErrorCode errorCode;
   private final transient Object[] messageArgs;
+  private final transient Map<String, Object> details = new LinkedHashMap<>();
 
   /**
    * Creates an exception whose log message is the error code name.
@@ -55,5 +59,27 @@ public class HealthRamException extends RuntimeException {
    */
   public Object[] getMessageArgs() {
     return messageArgs.clone();
+  }
+
+  /**
+   * Adds a value the client can read without parsing the message, for example the attempts left. It
+   * becomes a property of the problem-detail response. Never pass personal data.
+   *
+   * @param name the property name
+   * @param value the value
+   * @return this exception
+   */
+  public HealthRamException withDetail(String name, Object value) {
+    details.put(Objects.requireNonNull(name, "name"), value);
+    return this;
+  }
+
+  /**
+   * Returns the values added with {@link #withDetail}.
+   *
+   * @return the values, in the order added
+   */
+  public Map<String, Object> getDetails() {
+    return Collections.unmodifiableMap(details);
   }
 }

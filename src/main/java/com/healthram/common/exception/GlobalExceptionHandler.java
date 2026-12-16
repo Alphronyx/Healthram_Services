@@ -61,17 +61,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ProblemDetail> handleHealthRam(
       HealthRamException ex, HttpServletRequest request) {
     var errorCode = ex.getErrorCode();
-    if (errorCode.status().is5xxServerError()) {
+    if (errorCode.status().is5xxServerError() && ex.getCause() != null) {
       log.error("Request failed: errorCode={}, reason={}", errorCode, ex.getMessage(), ex);
+    } else if (errorCode.status().is5xxServerError()) {
+      // A known failure (vendor down, circuit open), already explained where it happened: the
+      // stack trace adds only noise.
+      log.error("Request failed: errorCode={}, reason={}", errorCode, ex.getMessage());
     } else {
       log.debug("Request rejected: errorCode={}, reason={}", errorCode, ex.getMessage());
     }
     var problem =
         problemDetailFactory.create(
             errorCode, request.getRequestURI(), request.getLocale(), ex.getMessageArgs());
+    ex.getDetails().forEach(problem::setProperty);
     var response = ResponseEntity.status(errorCode.status());
     if (ex instanceof RateLimitExceededException rateLimited) {
       response.header(HttpHeaders.RETRY_AFTER, String.valueOf(rateLimited.retryAfterSeconds()));
+      // Also in the body, for clients (and browsers, cross-origin) that do not read headers.
+      problem.setProperty("retryAfterSeconds", rateLimited.retryAfterSeconds());
     }
     return response.body(problem);
   }

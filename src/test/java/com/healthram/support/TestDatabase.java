@@ -57,9 +57,28 @@ public final class TestDatabase {
           "05_patient.sql",
           "06_views_and_functions.sql",
           "10_seed_reference.sql",
+          "16_signup_consents.sql",
+          "17_delivery_waitlist.sql",
           "11_standards.sql",
+          "18_allergen_starter_list.sql",
+          "19_health_profile.sql",
+          "12_catalog.sql",
+          "13_rx.sql",
+          "14_seed_catalog_rx.sql",
+          "23_legal_document_content.sql",
+          "24_current_medicines.sql",
+          "25_consent_texts.sql",
+          "26_device_sign_in.sql",
+          "27_language_display_order.sql",
+          "28_support_contact.sql",
+          "29_app_attest_key.sql",
+          "33_legal_document_publishing.sql",
+          "34_address_location.sql",
+          "35_support_callback.sql",
+          "36_account_settings.sql",
           "20_sample_data.sql",
-          "21_sample_data_standards.sql");
+          "21_sample_data_standards.sql",
+          "22_sample_catalog_rx.sql");
 
   private static final EmbeddedPostgres POSTGRES = start();
 

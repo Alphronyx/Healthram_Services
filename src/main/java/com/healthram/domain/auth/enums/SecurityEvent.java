@@ -61,6 +61,18 @@ public enum SecurityEvent {
   INVITATION_REJECTED(null, true),
   /** An administrator reset a staff member's password and authenticator. */
   ACCESS_RESET(null, true),
+  /** PIN or fingerprint sign-in was turned on for a phone. */
+  DEVICE_SIGN_IN_ENABLED(null, false),
+  /** PIN or fingerprint sign-in was turned off for a phone. */
+  DEVICE_SIGN_IN_DISABLED(null, false),
+  /** A wrong PIN, or a signature that does not match the phone's key. */
+  DEVICE_SIGN_IN_FAILED("device_sign_in_failed", true),
+  /** Too many wrong PINs: PIN sign-in on the phone was turned off; an OTP is needed. */
+  DEVICE_SIGN_IN_LOCKED("device_sign_in_locked", true),
+  /** A request to send an OTP came without a valid proof that it is from the genuine app. */
+  ATTESTATION_FAILED(null, true),
+  /** An iPhone registered an App Attest key. */
+  APP_ATTEST_KEY_REGISTERED(null, false),
   /** A rate limit was exceeded. */
   RATE_LIMITED(null, true);
 

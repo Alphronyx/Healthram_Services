@@ -42,4 +42,10 @@ public class PatientAccessServiceImpl implements PatientAccessService {
   public boolean hasLinkedPatients(UUID accountId) {
     return accessRepository.existsByAccountId(accountId);
   }
+
+  /** {@inheritDoc} */
+  @Override
+  public boolean hasOwnProfile(UUID accountId) {
+    return accessRepository.existsByAccountIdAndIsSelfTrue(accountId);
+  }
 }

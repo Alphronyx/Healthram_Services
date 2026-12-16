@@ -9,6 +9,8 @@ import java.time.Instant;
  *
  * @param maskedMobile the recipient, masked for display
  * @param expiresAt when the OTP expires
+ * @param validFor how long the OTP is valid from now
  * @param resendAfter how long until another OTP may be requested
  */
-public record OtpDispatch(String maskedMobile, Instant expiresAt, Duration resendAfter) {}
+public record OtpDispatch(
+    String maskedMobile, Instant expiresAt, Duration validFor, Duration resendAfter) {}

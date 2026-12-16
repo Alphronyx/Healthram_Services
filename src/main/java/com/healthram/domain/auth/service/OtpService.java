@@ -25,13 +25,19 @@ public interface OtpService {
    * @param purpose what the OTP is for
    * @param mobileE164 the recipient's mobile number in E.164 form
    * @param userId the account the OTP belongs to, if known
+   * @param languageCode the language of the SMS; English if {@code null} or not offered
    * @param client the requesting client
    * @return where and until when the OTP was sent
    * @throws RateLimitExceededException with {@code OTP_LOCKED}, {@code OTP_RESEND_TOO_SOON} or
    *     {@code RATE_LIMITED}
    * @throws HealthRamException with {@code SERVICE_UNAVAILABLE} if the SMS cannot be sent
    */
-  OtpDispatch issue(OtpPurpose purpose, String mobileE164, UUID userId, ClientContext client);
+  OtpDispatch issue(
+      OtpPurpose purpose,
+      String mobileE164,
+      UUID userId,
+      String languageCode,
+      ClientContext client);
 
   /**
    * Verifies and consumes the latest OTP sent to a number. Returns normally only if the OTP is
@@ -41,8 +47,10 @@ public interface OtpService {
    * @param mobileE164 the number the OTP was sent to
    * @param otp the OTP entered by the user
    * @param client the requesting client
+   * @return the {@code identity.otp_challenge} that was verified, kept as evidence (for example of
+   *     a family member's consent)
    * @throws HealthRamException with {@code INVALID_OTP} or {@code OTP_EXPIRED}
    * @throws RateLimitExceededException with {@code OTP_LOCKED} or {@code RATE_LIMITED}
    */
-  void verify(OtpPurpose purpose, String mobileE164, String otp, ClientContext client);
+  UUID verify(OtpPurpose purpose, String mobileE164, String otp, ClientContext client);
 }

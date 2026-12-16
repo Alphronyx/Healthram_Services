@@ -40,6 +40,7 @@ public class ConsumerAuthController {
    */
   @Operation(operationId = "sendSignInOtp", summary = "Send a sign-in OTP")
   @ApiErrors({
+    ErrorCode.APP_NOT_VERIFIED,
     ErrorCode.OTP_RESEND_TOO_SOON,
     ErrorCode.OTP_LOCKED,
     ErrorCode.RATE_LIMITED,

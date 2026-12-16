@@ -13,5 +13,10 @@ public enum OtpPurpose {
   /** A guardian's consent for a minor. */
   GUARDIAN_CONSENT,
   /** Confirmation of a new device. */
-  DEVICE_CHANGE
+  DEVICE_CHANGE,
+  /**
+   * The account holder confirms a sensitive change (screens 5.5 and 5.11): downloading or deleting
+   * data, or closing or reopening a profile.
+   */
+  SENSITIVE_ACTION
 }

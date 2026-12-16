@@ -1,8 +1,11 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="HealthRam (local)" type="Application" factoryName="Application">
+    <envs>
+      <env name="FAST2SMS_API_KEY" value="o20Yvn5t61aFzS4Bb90YXiovvVPgcoSPZnqkp41u3pTXGcLqxkeQMXBXK5sUQhVni63EqAckD7kx94fE" />
+      <env name="SMS_PROVIDER" value="log" />
+    </envs>
     <option name="MAIN_CLASS_NAME" value="com.healthram.LocalDevApplication" />
     <module name="healthram-service" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

@@ -5,15 +5,33 @@
 
 healthram:
   # ── SMS ─────────────────────────────────────────────────────────────────
-  # Twilio (a free trial account is enough for development: it sends only to
-  # numbers verified in the Twilio console). Off by default; local and test
-  # then print OTPs to the log instead.
+  # One vendor at a time, chosen by SMS_PROVIDER:
+  #   log      – writes OTPs to the console; local and test profiles only (default)
+  #   fast2sms – Fast2SMS (India). FAST2SMS_ROUTE=quick needs no DLT registration
+  #              (about ₹7 per SMS); dlt needs the sender id and template ids below.
+  #   twilio   – Twilio Messages API
+  # Secrets come from the environment only; never put them in this file.
   sms:
+    provider: ${SMS_PROVIDER:log}
+    fast2sms:
+      api-key: ${FAST2SMS_API_KEY:}
+      route: ${FAST2SMS_ROUTE:quick}
+      sender-id: ${FAST2SMS_SENDER_ID:}
+      # Fast2SMS message id of each DLT template (DLT Manager > Content Template).
+      dlt-templates:
+        otp: ${FAST2SMS_DLT_OTP:}
+        delivery-available-en: ${FAST2SMS_DLT_DELIVERY_AVAILABLE_EN:}
+        delivery-available-hi: ${FAST2SMS_DLT_DELIVERY_AVAILABLE_HI:}
+        delivery-available-or: ${FAST2SMS_DLT_DELIVERY_AVAILABLE_OR:}
     twilio:
-      enabled: ${TWILIO_ENABLED:false}
       account-sid: ${TWILIO_ACCOUNT_SID:}
       auth-token: ${TWILIO_AUTH_TOKEN:}
       from-number: ${TWILIO_FROM_NUMBER:}
+    # Lets phones fill the OTP in by themselves (screen 1.3). Optional; see
+    # docs/backend-design/otp-verification.md before setting with the DLT route.
+    otp-autofill:
+      android-app-hash: ${SMS_ANDROID_APP_HASH:}
+      web-domain: ${SMS_OTP_WEB_DOMAIN:}
   security:
     # ── Access-token signing (ES384). See JwtProperties for key generation. ──
     jwt:
@@ -60,9 +78,28 @@ healthram:
       ttl: 72h
       accept-url: ${STAFF_INVITATION_URL:https://staff.healthram.in/invitation}
       max-accepts-per-ip-per-hour: 20
+    # Sign in again with a PIN, fingerprint or face on a phone that once signed in with
+    # an OTP (screen 1.3 "Keep me signed in on this phone"). The PIN works only on
+    # that phone: each sign-in is signed by a key in the phone's secure hardware.
+    device-sign-in:
+      pin-length: ${PIN_LENGTH:4}
+      # After this, the phone asks for an OTP again (mock 1.3: 90 days)
+      lifetime: 90d
+      # PIN sign-in is turned on only this soon after an OTP sign-in
+      enable-within: 15m
+      challenge-ttl: 2m
+      # Wrong PINs before PIN sign-in on the phone is turned off (OTP needed)
+      max-failed-attempts: 5
+      max-attempts-per-ip-per-hour: 60
     # Session lifetimes per realm: access token <= idle timeout <= absolute timeout.
     # Consumer values follow the sample data (30-day idle sessions on the phone).
     # Staff values stay within NIST SP 800-63B-4 AAL2 limits (idle <= 1h, absolute <= 24h).
+    # "Keep me signed in on this phone" unticked (screen 1.3), for a shared phone: a short session,
+    # and the phone is not remembered, so no PIN or fingerprint sign-in is set up on it.
+    session-not-kept:
+      access-token-ttl: 15m
+      idle-timeout: 1h
+      absolute-timeout: 12h
     sessions:
       CONSUMER:
         access-token-ttl: 15m
@@ -73,12 +110,76 @@ healthram:
         idle-timeout: 30m
         absolute-timeout: 12h
 
+  # ── Proof that "send OTP" comes from the genuine app or a person (anti SMS-pumping) ──
+  # docs/backend-design/app-attestation.md. Roll out: off -> monitor -> enforce.
+  attestation:
+    mode: ${ATTESTATION_MODE:monitor}
+    challenge-ttl: 5m
+    max-challenges-per-ip-per-hour: 60
+    timeout: 5s
+    android:
+      package-name: ${ANDROID_PACKAGE_NAME:}
+      certificate-sha256: ${ANDROID_CERT_SHA256:}
+      required-device-verdict: MEETS_DEVICE_INTEGRITY
+      max-token-age: 5m
+      # Google Cloud service-account key (JSON), Play Integrity API enabled; a secret
+      service-account-json: ${PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON:}
+      api-url: https://playintegrity.googleapis.com
+    apple:
+      team-id: ${APPLE_TEAM_ID:}
+      bundle-id: ${APPLE_BUNDLE_ID:}
+      allow-development: ${APPLE_APP_ATTEST_DEVELOPMENT:false}
+      root-certificate:
+    web:
+      secret-key: ${TURNSTILE_SECRET_KEY:}
+      hostnames: ${TURNSTILE_HOSTNAMES:}
+      api-url: https://challenges.cloudflare.com
   aws:
     region: ${AWS_REGION:ap-south-1}
     s3:
       bucket: ${AWS_S3_BUCKET:healthram-prescriptions-local}
       presigned-url-ttl-minutes: 60
       enabled: ${AWS_S3_ENABLED:false}
+
+  # ── "Delivery has started" SMS (screen 1.9) ─────────────────────────────
+  # Patients who ticked "Notify me by SMS" are messaged once their PIN code is
+  # opened. Each instance runs the job; the waitlist claim prevents doubles.
+  notification:
+    delivery-waitlist:
+      enabled: true
+      interval: PT1M
+      batch-size: 100
+      # India time; no messages at night
+      send-from: "09:00"
+      send-until: "21:00"
+      max-attempts: 5
+      lease: 5m
+      retry-backoff: 5m
+      max-retry-backoff: 6h
+
+  # ── Legal texts (Terms of Use, Privacy Policy, consent texts) ───────────
+  # The text of each version is JSON in consent.legal_document; the PDF is
+  # generated on request at public-base-url + v1/legal-documents/{id}/pdf.
+  legal:
+    public-base-url: ${API_PUBLIC_BASE_URL:}
+    cache-max-age: 10m
+
+  # ── Privacy and my data (screen 5.5) ────────────────────────────────────
+  # Times allowed for the compliance team, and the retention periods shown.
+  # Download time is promised on the screen; the rest are to be confirmed
+  # by legal before launch.
+  privacy:
+    download-within: 72h
+    correction-within: 7d
+    deletion-within: 30d
+    grievance-email: ${GRIEVANCE_EMAIL:grievance@healthram.example}
+    retention:
+      - record: prescriptions
+        period: To be confirmed by legal
+      - record: invoices
+        period: To be confirmed by legal
+      - record: consents
+        period: To be confirmed by legal
 
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}

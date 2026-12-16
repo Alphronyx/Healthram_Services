@@ -38,6 +38,7 @@ import com.healthram.domain.auth.model.IssuedTokens;
 import com.healthram.domain.auth.model.SessionView;
 import com.healthram.domain.auth.model.TokenSubject;
 import com.healthram.domain.auth.repository.DeviceRepository;
+import com.healthram.domain.auth.repository.DeviceSignInRepository;
 import com.healthram.domain.auth.repository.RetiredRefreshTokenRepository;
 import com.healthram.domain.auth.repository.UserAccountRepository;
 import com.healthram.domain.auth.repository.UserRoleRepository;
@@ -63,6 +64,7 @@ public class SessionServiceImpl implements SessionService {
 
   private final UserSessionRepository sessionRepository;
   private final DeviceRepository deviceRepository;
+  private final DeviceSignInRepository deviceSignIns;
   private final UserRoleRepository userRoleRepository;
   private final UserAccountRepository accountRepository;
   private final RetiredRefreshTokenRepository retiredTokens;
@@ -84,10 +86,33 @@ public class SessionServiceImpl implements SessionService {
   /** {@inheritDoc} */
   @Override
   @Transactional
-  public IssuedTokens start(UUID userId, Realm realm, DeviceInfo device, ClientContext client) {
+  public IssuedTokens start(
+      UUID userId, Realm realm, DeviceInfo device, AuthMethod method, ClientContext client) {
     var now = clock.instant();
-    var policy = authProperties.sessionPolicy(realm);
     var deviceId = device == null ? null : registerDevice(userId, device, now).getId();
+    return begin(userId, realm, deviceId, authProperties.sessionPolicy(realm), method, now);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  @Transactional
+  public IssuedTokens startNotKept(UUID userId, ClientContext client) {
+    return begin(
+        userId,
+        Realm.CONSUMER,
+        null,
+        authProperties.sessionNotKept(),
+        AuthMethod.OTP,
+        clock.instant());
+  }
+
+  private IssuedTokens begin(
+      UUID userId,
+      Realm realm,
+      UUID deviceId,
+      AuthProperties.SessionPolicy policy,
+      AuthMethod method,
+      Instant now) {
     var refreshToken = SecureTokens.randomToken(REFRESH_TOKEN_BYTES);
     var session =
         sessionRepository.save(
@@ -97,7 +122,8 @@ public class SessionServiceImpl implements SessionService {
                 SecureTokens.sha256Hex(refreshToken),
                 now,
                 policy.idleTimeout(),
-                policy.absoluteTimeout()));
+                policy.absoluteTimeout(),
+                method));
     return issue(session, realm, refreshToken);
   }
 
@@ -169,16 +195,31 @@ public class SessionServiceImpl implements SessionService {
                         sessionRepository
                             .findForUpdate(sessionId)
                             .filter(s -> s.getUserId().equals(user.userId()))
-                            .ifPresent(s -> s.revoke("sign_out", now))));
+                            .ifPresent(
+                                s -> {
+                                  s.revoke("sign_out", now);
+                                  forgetDevice(s, "sign_out", now);
+                                })));
     auditLogger.record(SecurityEvent.LOGOUT, user.userId(), client, null);
   }
 
   /** {@inheritDoc} */
   @Override
   public int revokeAll(UUID userId, UUID keepSessionId, String reason, ClientContext client) {
+    var now = clock.instant();
     Integer count =
         transactionTemplate.execute(
-            tx -> sessionRepository.revokeAll(userId, keepSessionId, reason, clock.instant()));
+            tx -> {
+              var keepDeviceId =
+                  keepSessionId == null
+                      ? null
+                      : sessionRepository
+                          .findById(keepSessionId)
+                          .map(UserSession::getDeviceId)
+                          .orElse(null);
+              deviceSignIns.revokeAllForUser(userId, keepDeviceId, reason, now);
+              return sessionRepository.revokeAll(userId, keepSessionId, reason, now);
+            });
     if (count != null && count > 0) {
       auditLogger.record(
           SecurityEvent.ALL_SESSIONS_REVOKED, userId, client, count + " session(s): " + reason);
@@ -199,6 +240,7 @@ public class SessionServiceImpl implements SessionService {
                     .map(
                         s -> {
                           s.revoke("revoked_by_user", now);
+                          forgetDevice(s, "revoked_by_user", now);
                           return true;
                         })
                     .orElse(false));
@@ -252,9 +294,17 @@ public class SessionServiceImpl implements SessionService {
             liveGrants(session.getUserId()),
             session.getId(),
             session.getIssuedAt(),
-            realm == Realm.WORKFORCE ? AuthMethod.PASSWORD_TOTP : AuthMethod.OTP);
+            session.authMethodOr(
+                realm == Realm.WORKFORCE ? AuthMethod.PASSWORD_TOTP : AuthMethod.OTP));
     var accessToken = accessTokenService.issue(subject, policy.accessTokenTtl());
     return new IssuedTokens(subject, accessToken, refreshToken, session.refreshTokenExpiresAt());
+  }
+
+  /** A phone that signs out, or is removed, needs an OTP again: its PIN sign-in ends too. */
+  private void forgetDevice(UserSession session, String reason, Instant now) {
+    if (session.getDeviceId() != null) {
+      deviceSignIns.revokeForDevice(session.getDeviceId(), reason, now);
+    }
   }
 
   private Set<RoleGrant> liveGrants(UUID userId) {

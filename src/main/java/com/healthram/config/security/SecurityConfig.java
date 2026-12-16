@@ -52,7 +52,20 @@ public class SecurityConfig {
     "/v1/auth/staff/login/verify",
     "/v1/auth/staff/invitation/accept",
     "/v1/auth/token/refresh",
+    // PIN / fingerprint sign-in: the phone's signature and the PIN are the proof
+    "/v1/auth/device-sign-in/policy",
+    "/v1/auth/device-sign-in/challenge",
+    "/v1/auth/device-sign-in/verify",
     "/.well-known/jwks.json",
+    // Languages for the first screen (1.1), before the patient has an account
+    "/v1/languages",
+    "/v1/app-config",
+    // Proof that "send OTP" comes from the genuine app (screen 1.2), before sign-in
+    "/v1/auth/attestation/challenge",
+    "/v1/auth/attestation/apple-keys",
+    // Terms of Use, Privacy Policy and consent texts: read before sign-up (DPDP Act 2023)
+    "/v1/legal-documents/*/latest",
+    "/v1/legal-documents/*/pdf",
     "/error"
   };
 

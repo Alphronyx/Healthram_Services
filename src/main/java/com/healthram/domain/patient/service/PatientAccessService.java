@@ -28,4 +28,13 @@ public interface PatientAccessService {
    * @return {@code true} if at least one patient is linked
    */
   boolean hasLinkedPatients(UUID accountId);
+
+  /**
+   * Reports whether the account has its own patient profile ("Myself"), and not only family members
+   * it manages.
+   *
+   * @param accountId the consumer account
+   * @return {@code true} if it has its own profile
+   */
+  boolean hasOwnProfile(UUID accountId);
 }

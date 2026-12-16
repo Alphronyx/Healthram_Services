@@ -19,6 +19,12 @@ spring:
           enabled: false
 
 healthram:
+  notification:
+    delivery-waitlist:
+      # Tests run the job by hand (DeliveryNoticeService.sendDue)
+      enabled: false
+  legal:
+    public-base-url: https://api.test.healthram.local/healthram/api/
   security:
     jwt:
       issuer: https://test.healthram.local
@@ -30,6 +36,9 @@ healthram:
       encryption-key: dGVzdC1vbmx5LXRvdHAtZW5jcnlwdGlvbi1rZXkhISE=
   cors:
     allowed-origins: http://localhost:3000
+  # Send OTP without app attestation; AppAttestationTest switches it on.
+  attestation:
+    mode: "off"
 
 # OpenApiContractTest checks the spec and writes target/openapi/openapi.json
 springdoc:

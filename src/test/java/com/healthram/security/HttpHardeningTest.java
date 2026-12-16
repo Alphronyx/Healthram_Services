@@ -162,7 +162,7 @@ class HttpHardeningTest extends SecurityIntegrationTest {
   @Test
   @DisplayName("request DTOs never print secrets in logs")
   void dtoToStringIsMasked() {
-    assertThat(new VerifyOtpRequest(MOBILE, "123456", "en", null).toString())
+    assertThat(new VerifyOtpRequest(MOBILE, "123456", "en", null, null).toString())
         .doesNotContain(MOBILE)
         .doesNotContain("123456");
     assertThat(new StaffLoginRequest("a@b.test", "secret password").toString())

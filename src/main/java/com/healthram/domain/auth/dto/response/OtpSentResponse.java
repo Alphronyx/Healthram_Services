@@ -10,9 +10,12 @@ import com.healthram.domain.auth.model.OtpDispatch;
  *
  * @param maskedMobile where it was sent, for example {@code +91******3210}
  * @param expiresAt when the OTP expires
+ * @param expiresInSeconds seconds the OTP is valid from now; the app counts down from this rather
+ *     than from {@code expiresAt}, so that a phone with a wrong clock still shows "valid for 4:52"
  * @param resendAfterSeconds seconds before another OTP may be requested
  */
-public record OtpSentResponse(String maskedMobile, Instant expiresAt, long resendAfterSeconds) {
+public record OtpSentResponse(
+    String maskedMobile, Instant expiresAt, long expiresInSeconds, long resendAfterSeconds) {
 
   /**
    * Creates the response from a dispatch result.
@@ -22,6 +25,9 @@ public record OtpSentResponse(String maskedMobile, Instant expiresAt, long resen
    */
   public static OtpSentResponse from(OtpDispatch dispatch) {
     return new OtpSentResponse(
-        dispatch.maskedMobile(), dispatch.expiresAt(), dispatch.resendAfter().toSeconds());
+        dispatch.maskedMobile(),
+        dispatch.expiresAt(),
+        dispatch.validFor().toSeconds(),
+        dispatch.resendAfter().toSeconds());
   }
 }

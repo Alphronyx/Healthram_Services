@@ -12,6 +12,8 @@ import jakarta.persistence.Table;
 
 import org.hibernate.annotations.UuidGenerator;
 
+import com.healthram.domain.auth.enums.AuthMethod;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -52,6 +54,10 @@ public class UserSession {
   @Column(nullable = false, updatable = false)
   private int idleTimeoutMinutes;
 
+  /** How the session was signed in ({@link AuthMethod#dbValue()}); {@code null} on older rows. */
+  @Column(updatable = false)
+  private String authMethod;
+
   private Instant revokedAt;
 
   private String revokedReason;
@@ -65,6 +71,7 @@ public class UserSession {
    * @param now the sign-in time
    * @param idleTimeout the idle timeout
    * @param absoluteTimeout the absolute lifetime
+   * @param authMethod how the user signed in
    * @return the session
    */
   public static UserSession start(
@@ -73,7 +80,8 @@ public class UserSession {
       String refreshTokenHash,
       Instant now,
       Duration idleTimeout,
-      Duration absoluteTimeout) {
+      Duration absoluteTimeout,
+      AuthMethod authMethod) {
     var session = new UserSession();
     session.userId = userId;
     session.deviceId = deviceId;
@@ -81,6 +89,7 @@ public class UserSession {
     session.issuedAt = now;
     session.lastSeenAt = now;
     session.expiresAt = now.plus(absoluteTimeout);
+    session.authMethod = authMethod.dbValue();
     session.idleTimeoutMinutes = (int) Math.max(1, idleTimeout.toMinutes());
     return session;
   }
@@ -133,5 +142,15 @@ public class UserSession {
   private Instant idleDeadline() {
     var lastActivity = lastSeenAt != null ? lastSeenAt : issuedAt;
     return lastActivity.plus(Duration.ofMinutes(idleTimeoutMinutes));
+  }
+
+  /**
+   * Returns how the session was signed in.
+   *
+   * @param fallback the method for rows from before it was recorded
+   * @return the method
+   */
+  public AuthMethod authMethodOr(AuthMethod fallback) {
+    return authMethod == null ? fallback : AuthMethod.fromDb(authMethod);
   }
 }

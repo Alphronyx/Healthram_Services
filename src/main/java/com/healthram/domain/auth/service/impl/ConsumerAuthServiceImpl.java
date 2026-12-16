@@ -2,6 +2,7 @@
 package com.healthram.domain.auth.service.impl;
 
 import java.time.Clock;
+import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -23,11 +24,13 @@ import com.healthram.domain.auth.enums.OtpPurpose;
 import com.healthram.domain.auth.enums.SecurityEvent;
 import com.healthram.domain.auth.model.IssuedTokens;
 import com.healthram.domain.auth.repository.UserAccountRepository;
+import com.healthram.domain.auth.service.AttestationService;
 import com.healthram.domain.auth.service.ConsumerAuthService;
 import com.healthram.domain.auth.service.OtpService;
 import com.healthram.domain.auth.service.SecurityAuditLogger;
 import com.healthram.domain.auth.service.SessionService;
 import com.healthram.domain.patient.service.PatientAccessService;
+import com.healthram.domain.patient.service.PatientLanguageService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +45,8 @@ public class ConsumerAuthServiceImpl implements ConsumerAuthService {
   private final SessionService sessionService;
   private final UserAccountRepository accountRepository;
   private final PatientAccessService patientAccessService;
+  private final PatientLanguageService patientLanguageService;
+  private final AttestationService attestationService;
   private final SecurityAuditLogger auditLogger;
   private final TransactionTemplate transactionTemplate;
   private final Clock clock;
@@ -50,12 +55,21 @@ public class ConsumerAuthServiceImpl implements ConsumerAuthService {
   @Override
   public OtpSentResponse sendOtp(SendOtpRequest request, ClientContext client) {
     var mobile = normalize(request.mobileNumber());
-    var userId =
-        accountRepository
-            .findByRealmAndMobileE164AndDeletedAtIsNull(Realm.CONSUMER, mobile)
-            .map(UserAccount::getId)
-            .orElse(null);
-    return OtpSentResponse.from(otpService.issue(OtpPurpose.SIGN_IN, mobile, userId, client));
+    // Before any SMS is spent: is this the genuine app, or a person on the website?
+    attestationService.check(request.attestation(), mobile, client);
+    var account =
+        accountRepository.findByRealmAndMobileE164AndDeletedAtIsNull(Realm.CONSUMER, mobile);
+    // The language just chosen on screen 1.1; else the one this number already uses.
+    var language =
+        activeLanguage(request.language())
+            .orElseGet(() -> account.map(UserAccount::getLanguageCode).orElse(DEFAULT_LANGUAGE));
+    return OtpSentResponse.from(
+        otpService.issue(
+            OtpPurpose.SIGN_IN,
+            mobile,
+            account.map(UserAccount::getId).orElse(null),
+            language,
+            client));
   }
 
   /** {@inheritDoc} */
@@ -96,28 +110,37 @@ public class ConsumerAuthServiceImpl implements ConsumerAuthService {
   private SignIn findOrCreateAndStart(String mobile, VerifyOtpRequest request, ClientContext c) {
     var existing =
         accountRepository.findByRealmAndMobileE164AndDeletedAtIsNull(Realm.CONSUMER, mobile);
+    var chosenLanguage = activeLanguage(request.language());
     var account =
         existing.orElseGet(
             () ->
                 accountRepository.saveAndFlush(
                     UserAccount.newConsumer(
-                        mobile, PhoneNumbers.mask(mobile), language(request.language()))));
+                        mobile,
+                        PhoneNumbers.mask(mobile),
+                        chosenLanguage.orElse(DEFAULT_LANGUAGE))));
     if (!account.canSignIn()) {
       throw new HealthRamException(ErrorCode.ACCOUNT_DISABLED);
+    }
+    // A returning patient who chose another language on screen 1.1 switches to it.
+    if (existing.isPresent()
+        && chosenLanguage.isPresent()
+        && account.changeLanguage(chosenLanguage.get())) {
+      patientLanguageService.applyAccountLanguage(account.getId(), account.getLanguageCode());
     }
     account.activate();
     account.recordSignIn(clock.instant());
     DeviceRequest device = request.device();
     var tokens =
-        sessionService.start(
-            account.getId(), Realm.CONSUMER, device == null ? null : device.toDeviceInfo(), c);
+        request.keepsSignedIn()
+            ? sessionService.start(
+                account.getId(), Realm.CONSUMER, device == null ? null : device.toDeviceInfo(), c)
+            : sessionService.startNotKept(account.getId(), c);
     return new SignIn(tokens, existing.isEmpty());
   }
 
-  private String language(String requested) {
-    return requested != null && accountRepository.isActiveLanguage(requested)
-        ? requested
-        : DEFAULT_LANGUAGE;
+  private Optional<String> activeLanguage(String requested) {
+    return Optional.ofNullable(requested).filter(accountRepository::isActiveLanguage);
   }
 
   private static String normalize(String mobileNumber) {

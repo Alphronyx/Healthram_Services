@@ -42,6 +42,15 @@ public class MutableClock extends Clock {
     now = now.plus(duration);
   }
 
+  /**
+   * Moves the clock to a given time.
+   *
+   * @param instant the new time
+   */
+  public void set(Instant instant) {
+    now = instant;
+  }
+
   /** Resets the clock to the real current time. */
   public void reset() {
     now = Instant.now();
